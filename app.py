@@ -31,6 +31,11 @@ from shareea_ai import (
 
 OLLAMA_URL = os.getenv("SHAREEA_OLLAMA_URL", "http://localhost:11434")
 EMBEDDING_MODEL = "bge-m3"
+SOURCE_OPTIONS = (
+    "Project knowledge_source folder",
+    "Google Drive PDFs ZIP",
+    "Google Drive Chroma index ZIP",
+)
 
 
 st.set_page_config(
@@ -128,16 +133,18 @@ if "drive_source_dir" not in st.session_state:
     )
 if "drive_source_kind" not in st.session_state:
     st.session_state.drive_source_kind = cached_drive_source_kind() or ""
+if "book_source_choice" not in st.session_state:
+    st.session_state.book_source_choice = {
+        "pdf": SOURCE_OPTIONS[1],
+        "chroma": SOURCE_OPTIONS[2],
+    }.get(st.session_state.drive_source_kind, SOURCE_OPTIONS[0])
 
 with st.sidebar:
     st.title("⚙️ Settings")
     source_choice = st.radio(
         "Book source",
-        (
-            "Project knowledge_source folder",
-            "Google Drive PDFs ZIP",
-            "Google Drive Chroma index ZIP",
-        ),
+        SOURCE_OPTIONS,
+        key="book_source_choice",
         help="The Drive ZIP can contain original PDFs or an existing Chroma index.",
     )
     source_directory: Path | None = SOURCE_DIR
@@ -239,6 +246,7 @@ with st.sidebar:
             st.error(f"PDF indexing failed: {exc}")
     st.caption(
         f"Book index: {'ready' if book_fingerprint else 'not built'} · "
+        f"{books_collection.count():,} total book passages · "
         f"video passages: {videos_collection.count():,}"
     )
 
@@ -324,10 +332,24 @@ if question := st.chat_input("Ask in Arabic or English..."):
             )
 
         if not sources:
-            answer = (
-                "I could not find relevant passages in the selected indexed sources. "
-                "Try indexing the PDFs or YouTube transcripts first."
-            )
+            reasons = []
+            if "book" in selected:
+                if not book_fingerprint:
+                    reasons.append(
+                        "The selected book source has no active index. Choose the "
+                        "imported Drive source in the sidebar and check its index status."
+                    )
+                elif books_collection.count() == 0:
+                    reasons.append("The book index exists but contains no passages.")
+            if "video" in selected and videos_collection.count() == 0:
+                reasons.append(
+                    "No YouTube transcripts are indexed yet; use the sidebar indexing button."
+                )
+            if not reasons:
+                reasons.append(
+                    "The indexed sources did not return matching passages for this question."
+                )
+            answer = "I could not find relevant passages.\n\n" + "\n\n".join(reasons)
         else:
             context_parts = []
             for index, source in enumerate(sources, start=1):

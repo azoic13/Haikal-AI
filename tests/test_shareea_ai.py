@@ -8,6 +8,7 @@ from shareea_ai import (
     CHANNELS,
     _drive_file_id,
     cached_drive_source_dir,
+    cached_drive_source_kind,
     download_drive_archive,
     safe_extract_pdf_archive,
     save_drive_source_dir,
@@ -58,9 +59,10 @@ class DriveArchiveTests(unittest.TestCase):
             source_dir = data_dir / "sources" / "version"
             source_dir.mkdir(parents=True)
 
-            save_drive_source_dir(source_dir, data_dir)
+            save_drive_source_dir(source_dir, data_dir, source_kind="chroma")
 
             self.assertEqual(cached_drive_source_dir(data_dir), source_dir.resolve())
+            self.assertEqual(cached_drive_source_kind(data_dir), "chroma")
 
     def test_extracts_only_pdf_files(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
