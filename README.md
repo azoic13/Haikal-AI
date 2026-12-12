@@ -1,0 +1,53 @@
+# Sharee'a AI | شريعة AI
+
+A local, source-restricted assistant for the PDFs in `knowledge_source` and
+public captions from these two channels only:
+
+- https://www.youtube.com/@mostafaaladwy
+- https://www.youtube.com/@fatawaaladwy
+
+It does not search the web. Answers use a local Ollama model; questions and
+retrieved passages are not sent to a hosted language-model API. This is a
+research aid, not a substitute for a qualified scholar.
+
+## Run locally
+
+1. Install [Ollama](https://ollama.com/download) and start it.
+2. Check that the model is installed, and download it if needed:
+
+   ```sh
+   ollama list
+   ollama pull gemma4:12b
+   ```
+
+   The app defaults to `gemma4:12b`. If you use another installed model, enter
+   its exact name from `ollama list` in the app's sidebar.
+3. Install Python dependencies and start the app:
+
+   ```sh
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   streamlit run app.py
+   ```
+
+   On Windows, activate the environment with `.venv\Scripts\activate`.
+4. In the sidebar, select **Index / refresh PDFs**. The first run reads the
+   collection and builds a local search index; later runs reuse it.
+5. Select **Index YouTube transcripts** to import captions from the allowed
+   channels. The app attempts up to 100 videos per channel per sync. Public
+   transcript extraction is best-effort; some videos have unavailable captions
+   or may be temporarily inaccessible. This uses public transcript extraction,
+   not an official caption-download authorization for those channels; YouTube
+   may restrict access. No videos from other channels are searched.
+
+Indexes and an optional Drive download are stored under `~/.shareea_ai/`, not
+in the repository. To use a Google Drive archive instead of the checked-in
+`knowledge_source` folder, select **Google Drive ZIP** and provide a read-only
+“Anyone with the link” URL to a ZIP containing PDFs. The app downloads and
+extracts PDF files only.
+
+The local embedding model is downloaded on first use. Ollama and that model,
+the embedding model, Python packages, and the computer running the app are
+required; the app has no API billing but first-time model/index downloads can
+take time and disk space.
