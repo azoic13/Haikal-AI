@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import shutil
+import stat
 import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Callable, Iterable
@@ -95,13 +96,18 @@ def _save_index_state(
     collection_name: str,
     fingerprint: str,
     source_dir: Path,
+    source_kind: str = "pdf",
 ) -> None:
     index_dir.mkdir(parents=True, exist_ok=True)
     state_path = _state_path(index_dir, collection_name)
     temporary_path = state_path.with_suffix(".tmp")
     temporary_path.write_text(
         json.dumps(
-            {"fingerprint": fingerprint, "source_dir": str(source_dir)},
+            {
+                "fingerprint": fingerprint,
+                "source_dir": str(source_dir),
+                "source_kind": source_kind,
+            },
             ensure_ascii=False,
         ),
         encoding="utf-8",
@@ -222,18 +228,16 @@ def active_book_fingerprint(
         source_dir = source_dir.resolve()
         if not source_dir.is_dir():
             return None
-        files = sorted(
-            path
-            for path in source_dir.rglob("*")
-            if path.is_file() and path.suffix.lower() == ".pdf"
-        )
-        if not files:
+        if state.get("source_dir") != str(source_dir):
             return None
-        if (
-            state.get("source_dir") != str(source_dir)
-            or _fingerprint(files, source_dir) != fingerprint
-        ):
-            return None
+        if state.get("source_kind", "pdf") == "pdf":
+            files = sorted(
+                path
+                for path in source_dir.rglob("*")
+                if path.is_file() and path.suffix.lower() == ".pdf"
+            )
+            if not files or _fingerprint(files, source_dir) != fingerprint:
+                return None
     return fingerprint
 
 
@@ -429,7 +433,11 @@ def archive_fingerprint(archive_path: Path) -> str:
     return digest.hexdigest()
 
 
-def save_drive_source_dir(source_dir: Path, data_dir: Path = DATA_DIR) -> None:
+def save_drive_source_dir(
+    source_dir: Path,
+    data_dir: Path = DATA_DIR,
+    source_kind: str = "pdf",
+) -> None:
     source_dir = source_dir.resolve()
     data_root = data_dir.resolve()
     if data_root not in source_dir.parents:
@@ -438,7 +446,10 @@ def save_drive_source_dir(source_dir: Path, data_dir: Path = DATA_DIR) -> None:
     state_path = data_dir / "drive_source.json"
     temporary_path = state_path.with_suffix(".tmp")
     temporary_path.write_text(
-        json.dumps({"source_dir": str(source_dir)}, ensure_ascii=False),
+        json.dumps(
+            {"source_dir": str(source_dir), "source_kind": source_kind},
+            ensure_ascii=False,
+        ),
         encoding="utf-8",
     )
     temporary_path.replace(state_path)
@@ -456,6 +467,15 @@ def cached_drive_source_dir(data_dir: Path = DATA_DIR) -> Path | None:
     if data_dir.resolve() not in source_path.parents or not source_path.is_dir():
         return None
     return source_path
+
+
+def cached_drive_source_kind(data_dir: Path = DATA_DIR) -> str | None:
+    state_path = data_dir / "drive_source.json"
+    if not state_path.exists():
+        return None
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    source_kind = state.get("source_kind")
+    return source_kind if source_kind in {"pdf", "chroma"} else "pdf"
 
 
 def safe_extract_pdf_archive(archive_path: Path, destination: Path) -> tuple[Path, int]:
@@ -478,6 +498,7 @@ def safe_extract_pdf_archive(archive_path: Path, destination: Path) -> tuple[Pat
                 relative_path.is_absolute()
                 or ".." in relative_path.parts
                 or "\\" in member.filename
+                or ":" in member.filename
             ):
                 raise ValueError("The ZIP archive contains an unsafe file path.")
             if member.file_size < 0:
@@ -497,3 +518,160 @@ def safe_extract_pdf_archive(archive_path: Path, destination: Path) -> tuple[Pat
             extracted_count += 1
 
     return destination, extracted_count
+
+
+def safe_extract_chroma_archive(archive_path: Path, destination: Path) -> Path:
+    destination.mkdir(parents=True, exist_ok=True)
+    total_size = 0
+
+    with zipfile.ZipFile(archive_path) as archive:
+        members = [member for member in archive.infolist() if not member.is_dir()]
+        if not members:
+            raise ValueError("The ZIP archive is empty.")
+
+        for member in members:
+            relative_path = PurePosixPath(member.filename)
+            mode = member.external_attr >> 16
+            if (
+                relative_path.is_absolute()
+                or ".." in relative_path.parts
+                or "\\" in member.filename
+                or ":" in member.filename
+                or stat.S_ISLNK(mode)
+            ):
+                raise ValueError("The ZIP archive contains an unsafe file path.")
+            if member.file_size < 0:
+                raise ValueError("The ZIP archive contains an invalid file size.")
+            total_size += member.file_size
+            if total_size > MAX_ARCHIVE_UNPACKED_BYTES:
+                raise ValueError("The ZIP archive expands beyond the 3 GiB safety limit.")
+
+        for member in members:
+            relative_path = Path(*PurePosixPath(member.filename).parts)
+            output_path = (destination / relative_path).resolve()
+            if destination.resolve() not in output_path.parents:
+                raise ValueError("The ZIP archive contains an unsafe file path.")
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(member) as source, output_path.open("wb") as target:
+                shutil.copyfileobj(source, target)
+
+    if not list(destination.rglob("chroma.sqlite3")):
+        raise ValueError(
+            "No Chroma database file (chroma.sqlite3) was found in the ZIP. "
+            "This archive may need to be exported again, or the original PDFs may be required."
+        )
+    return destination
+
+
+def migrate_chroma_documents(
+    client: chromadb.ClientAPI,
+    embedding_function: OllamaEmbeddingFunction,
+    legacy_database_dir: Path,
+    archive_path: Path,
+    index_dir: Path,
+    progress: Callable[[str], None] | None = None,
+) -> tuple[chromadb.Collection, int]:
+    database_files = list(legacy_database_dir.rglob("chroma.sqlite3"))
+    if len(database_files) != 1:
+        raise ValueError("Expected exactly one Chroma database in the imported archive.")
+    legacy_client = chromadb.PersistentClient(path=str(database_files[0].parent))
+    legacy_collections = legacy_client.list_collections()
+    collection_names = [
+        collection if isinstance(collection, str) else collection.name
+        for collection in legacy_collections
+    ]
+    if not collection_names:
+        raise ValueError("The Chroma archive contains no collections.")
+
+    fingerprint = archive_fingerprint(archive_path)
+    target_collection = _get_or_create_collection(
+        client, embedding_function, BOOK_COLLECTION
+    )
+    batch_ids: list[str] = []
+    batch_documents: list[str] = []
+    batch_metadatas: list[dict] = []
+    migrated_count = 0
+
+    def flush_batch() -> None:
+        nonlocal migrated_count
+        if not batch_ids:
+            return
+        target_collection.upsert(
+            ids=batch_ids,
+            documents=batch_documents,
+            metadatas=batch_metadatas,
+        )
+        migrated_count += len(batch_ids)
+        batch_ids.clear()
+        batch_documents.clear()
+        batch_metadatas.clear()
+
+    for collection_name in collection_names:
+        source_collection = legacy_client.get_collection(
+            collection_name,
+            embedding_function=None,
+        )
+        total_documents = source_collection.count()
+        for offset in range(0, total_documents, PDF_BATCH_SIZE):
+            if progress:
+                progress(
+                    f"Migrating {collection_name}: "
+                    f"{min(offset + PDF_BATCH_SIZE, total_documents)}/{total_documents}"
+                )
+            records = source_collection.get(
+                limit=PDF_BATCH_SIZE,
+                offset=offset,
+                include=["documents", "metadatas"],
+            )
+            for record_id, document, metadata in zip(
+                records["ids"],
+                records.get("documents") or [],
+                records.get("metadatas") or [],
+            ):
+                if not document or not isinstance(document, str):
+                    continue
+                metadata = metadata or {}
+                title = (
+                    metadata.get("source")
+                    or metadata.get("title")
+                    or metadata.get("file_name")
+                    or collection_name
+                )
+                page_value = metadata.get("page", metadata.get("page_number", 0))
+                try:
+                    page = int(page_value)
+                except (TypeError, ValueError):
+                    page = 0
+                batch_ids.append(
+                    hashlib.sha256(
+                        f"{fingerprint}\0{collection_name}\0{record_id}".encode("utf-8")
+                    ).hexdigest()
+                )
+                batch_documents.append(document)
+                batch_metadatas.append(
+                    {
+                        "kind": "book",
+                        "title": str(title),
+                        "page": page,
+                        "fingerprint": fingerprint,
+                    }
+                )
+                if len(batch_ids) >= PDF_BATCH_SIZE:
+                    flush_batch()
+
+    flush_batch()
+    if migrated_count == 0:
+        raise ValueError(
+            "The Chroma archive contains no stored document text. "
+            "The original PDFs are required to rebuild the index."
+        )
+
+    target_collection.delete(where={"fingerprint": {"$ne": fingerprint}})
+    _save_index_state(
+        index_dir,
+        BOOK_COLLECTION,
+        fingerprint,
+        legacy_database_dir.resolve(),
+        source_kind="chroma",
+    )
+    return target_collection, migrated_count

@@ -34,8 +34,12 @@ research aid, not a substitute for a qualified scholar.
    ```
 
    On Windows, activate the environment with `.venv\Scripts\activate`.
-4. In the sidebar, select **Index / refresh PDFs**. The first run reads the
-   collection and builds a local search index; later runs reuse it.
+4. In the sidebar, choose the source type. For local or PDF archives, select
+   **Index / refresh PDFs**. For an existing Chroma index ZIP, choose
+   **Google Drive Chroma index ZIP**; the app imports its stored text and
+   metadata, then re-embeds them with `bge-m3`. You do not need the original
+   PDFs if the archive contains document text. Vector-only archives cannot be
+   migrated and require the original PDFs.
 5. Select **Index YouTube transcripts** to import captions from the allowed
    channels. The app attempts up to 100 videos per channel per sync. Public
    transcript extraction is best-effort; some videos have unavailable captions
@@ -44,10 +48,11 @@ research aid, not a substitute for a qualified scholar.
    may restrict access. No videos from other channels are searched.
 
 Indexes and an optional Drive download are stored under `~/.shareea_ai/`, not
-in the repository. To use a Google Drive archive instead of the checked-in
-`knowledge_source` folder, select **Google Drive ZIP** and provide a read-only
-“Anyone with the link” URL to a ZIP containing PDFs. The app downloads and
-extracts PDF files only.
+in the repository. For a Google Drive ZIP, provide a read-only “Anyone with
+the link” URL. Choose **Google Drive PDFs ZIP** for an archive of PDFs or
+**Google Drive Chroma index ZIP** for a Chroma database archive. Chroma imports
+must contain `chroma.sqlite3` and stored document text; old vectors are
+re-embedded locally and are not reused.
 
 Ollama runs both models locally, so the app has no API billing and does not
 send questions or passages to a hosted model. `bge-m3` is about 1.2 GB; initial

@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -7,9 +8,12 @@ from unittest.mock import patch
 import chromadb
 
 from shareea_ai import (
+    BOOK_COLLECTION,
     active_book_fingerprint,
     index_book_pdfs,
+    migrate_chroma_documents,
     retrieve_sources,
+    safe_extract_chroma_archive,
 )
 
 
@@ -158,6 +162,61 @@ class PdfIndexTests(unittest.TestCase):
         (other_source / "book.pdf").write_bytes(b"test pdf")
 
         self.assertIsNone(active_book_fingerprint(chroma_dir, other_source))
+
+    def test_migrates_stored_text_from_chroma_archive(self):
+        legacy_dir = self.root / "legacy_db"
+        legacy_client = chromadb.PersistentClient(path=str(legacy_dir))
+        embeddings = DeterministicEmbeddings()
+        legacy_collection = legacy_client.get_or_create_collection(
+            "religious_knowledge",
+            embedding_function=embeddings,
+            metadata={"hnsw:space": "cosine"},
+        )
+        legacy_collection.upsert(
+            ids=["legacy-1"],
+            documents=["An indexed passage retained in the Chroma database."],
+            metadatas=[{"source": "Fatawa Book", "page": 7}],
+        )
+
+        archive_path = self.root / "legacy_db.zip"
+        with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in legacy_dir.rglob("*"):
+                if path.is_file():
+                    archive.write(path, path.relative_to(legacy_dir))
+
+        extracted_dir = safe_extract_chroma_archive(
+            archive_path, self.root / "extracted_db"
+        )
+        target_dir = self.root / "target_db"
+        target_client = chromadb.PersistentClient(path=str(target_dir))
+        target_collection = target_client.get_or_create_collection(
+            BOOK_COLLECTION,
+            embedding_function=embeddings,
+            metadata={"hnsw:space": "cosine"},
+        )
+        target_collection, migrated_count = migrate_chroma_documents(
+            target_client,
+            embeddings,
+            extracted_dir,
+            archive_path,
+            target_dir,
+        )
+
+        results = retrieve_sources(
+            "indexed passage",
+            target_collection,
+            target_client.get_or_create_collection(
+                "shareea_videos_v2",
+                embedding_function=embeddings,
+                metadata={"hnsw:space": "cosine"},
+            ),
+            selected_kinds=("book",),
+            book_fingerprint=active_book_fingerprint(target_dir, extracted_dir),
+        )
+
+        self.assertEqual(migrated_count, 1)
+        self.assertEqual(results[0]["title"], "Fatawa Book")
+        self.assertEqual(results[0]["page"], 7)
 
 
 class RetrievalScopeTests(unittest.TestCase):

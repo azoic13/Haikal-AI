@@ -18,11 +18,14 @@ from shareea_ai import (
     active_book_fingerprint,
     archive_fingerprint,
     cached_drive_source_dir,
+    cached_drive_source_kind,
     download_drive_archive,
     index_book_pdfs,
     index_channel_transcripts,
+    migrate_chroma_documents,
     retrieve_sources,
     save_drive_source_dir,
+    safe_extract_chroma_archive,
     safe_extract_pdf_archive,
 )
 
@@ -123,17 +126,23 @@ if "drive_source_dir" not in st.session_state:
     st.session_state.drive_source_dir = (
         str(cached_source_dir) if cached_source_dir is not None else ""
     )
+if "drive_source_kind" not in st.session_state:
+    st.session_state.drive_source_kind = cached_drive_source_kind() or ""
 
 with st.sidebar:
     st.title("⚙️ Settings")
     source_choice = st.radio(
-        "PDF collection",
-        ("Project knowledge_source folder", "Google Drive ZIP"),
-        help="The project folder is used by default. Import a publicly shared ZIP to use a Drive archive.",
+        "Book source",
+        (
+            "Project knowledge_source folder",
+            "Google Drive PDFs ZIP",
+            "Google Drive Chroma index ZIP",
+        ),
+        help="The Drive ZIP can contain original PDFs or an existing Chroma index.",
     )
     source_directory: Path | None = SOURCE_DIR
 
-    if source_choice == "Google Drive ZIP":
+    if source_choice != "Project knowledge_source folder":
         source_directory = None
         drive_url = st.text_input(
             "Public Google Drive ZIP link",
@@ -141,7 +150,7 @@ with st.sidebar:
             help="The file must be shared as 'Anyone with the link — Viewer'.",
         )
         if st.button(
-            "Download and extract PDFs",
+            "Download and import archive",
             use_container_width=True,
             disabled=not drive_url.strip(),
         ):
@@ -149,17 +158,53 @@ with st.sidebar:
                 with st.spinner("Downloading the archive from Google Drive..."):
                     archive_path = download_drive_archive(drive_url, DATA_DIR)
                 archive_key = archive_fingerprint(archive_path)
-                with st.spinner("Extracting PDF files..."):
-                    extracted_dir, pdf_count = safe_extract_pdf_archive(
-                        archive_path, DATA_DIR / "drive_knowledge_sources" / archive_key
+                if source_choice == "Google Drive PDFs ZIP":
+                    with st.spinner("Extracting PDF files..."):
+                        extracted_dir, pdf_count = safe_extract_pdf_archive(
+                            archive_path,
+                            DATA_DIR / "drive_knowledge_sources" / archive_key,
+                        )
+                    st.session_state.drive_source_kind = "pdf"
+                    st.success(f"Extracted {pdf_count} PDFs.")
+                else:
+                    with st.spinner("Extracting and migrating the Chroma index..."):
+                        extracted_dir = safe_extract_chroma_archive(
+                            archive_path,
+                            DATA_DIR / "drive_chroma_sources" / archive_key,
+                        )
+                        progress_label = st.empty()
+                        books_collection, migrated_count = migrate_chroma_documents(
+                            client,
+                            embedding_function,
+                            extracted_dir,
+                            archive_path,
+                            INDEX_DIR,
+                            progress=progress_label.caption,
+                        )
+                    st.session_state.drive_source_kind = "chroma"
+                    st.success(
+                        f"Migrated {migrated_count:,} passages from the Chroma index."
                     )
                 st.session_state.drive_source_dir = str(extracted_dir)
-                save_drive_source_dir(extracted_dir)
-                st.success(f"Extracted {pdf_count} PDFs.")
+                save_drive_source_dir(
+                    extracted_dir,
+                    source_kind=st.session_state.drive_source_kind,
+                )
             except Exception as exc:
                 st.error(f"Could not import the Drive archive: {exc}")
-        if st.session_state.drive_source_dir:
+        expected_kind = (
+            "pdf" if source_choice == "Google Drive PDFs ZIP" else "chroma"
+        )
+        if (
+            st.session_state.drive_source_dir
+            and st.session_state.drive_source_kind == expected_kind
+        ):
             source_directory = Path(st.session_state.drive_source_dir)
+        if source_choice == "Google Drive Chroma index ZIP":
+            st.caption(
+                "Stored document text is re-embedded with bge-m3. The archive must "
+                "include its Chroma database and document text."
+            )
 
     book_fingerprint = (
         active_book_fingerprint(INDEX_DIR, source_directory)
@@ -169,11 +214,14 @@ with st.sidebar:
 
     st.divider()
     st.subheader("Build local indexes")
-    st.caption("First-time PDF indexing can take a while. Indexes are stored on this computer.")
+    st.caption("Indexes are stored on this computer.")
     if source_directory is None:
-        st.caption("Import the Drive ZIP before indexing this source.")
+        st.caption("Import the selected Drive archive before searching this source.")
+    elif source_choice == "Google Drive Chroma index ZIP":
+        st.caption("The imported Chroma passages have been re-embedded with bge-m3.")
     elif st.button("Index / refresh PDFs", use_container_width=True):
         try:
+            st.caption("First-time PDF indexing can take a while.")
             progress_label = st.empty()
             with st.spinner("Reading PDFs and building the local search index..."):
                 books_collection, indexed_count, skipped_pages = index_book_pdfs(
@@ -190,7 +238,7 @@ with st.sidebar:
         except Exception as exc:
             st.error(f"PDF indexing failed: {exc}")
     st.caption(
-        f"PDF index: {'ready' if book_fingerprint else 'not built'} · "
+        f"Book index: {'ready' if book_fingerprint else 'not built'} · "
         f"video passages: {videos_collection.count():,}"
     )
 
