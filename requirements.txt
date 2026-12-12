@@ -1,6 +1,6 @@
 streamlit>=1.39
 chromadb
-sentence-transformers
+ollama
 pypdf
 gdown
 yt-dlp

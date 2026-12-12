@@ -10,7 +10,7 @@ from typing import Callable, Iterable
 
 import chromadb
 import gdown
-from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+from chromadb.utils.embedding_functions import OllamaEmbeddingFunction
 from pypdf import PdfReader
 from yt_dlp import YoutubeDL
 from youtube_transcript_api import YouTubeTranscriptApi
@@ -20,6 +20,8 @@ BASE_DIR = Path(__file__).resolve().parent
 SOURCE_DIR = BASE_DIR / "knowledge_source"
 DATA_DIR = Path.home() / ".shareea_ai"
 INDEX_DIR = DATA_DIR / "chroma"
+BOOK_COLLECTION = "shareea_books_v2"
+VIDEO_COLLECTION = "shareea_videos_v2"
 
 CHANNELS = (
     {
@@ -109,7 +111,7 @@ def _save_index_state(
 
 def _get_or_create_collection(
     client: chromadb.ClientAPI,
-    embedding_function: SentenceTransformerEmbeddingFunction,
+    embedding_function: OllamaEmbeddingFunction,
     name: str,
 ) -> chromadb.Collection:
     collection = client.get_or_create_collection(
@@ -122,7 +124,7 @@ def _get_or_create_collection(
 
 def index_book_pdfs(
     client: chromadb.ClientAPI,
-    embedding_function: SentenceTransformerEmbeddingFunction,
+    embedding_function: OllamaEmbeddingFunction,
     source_dir: Path,
     index_dir: Path,
     progress: Callable[[str], None] | None = None,
@@ -131,9 +133,9 @@ def index_book_pdfs(
     files = _pdf_files(source_dir)
     fingerprint = _fingerprint(files, source_dir)
     collection = _get_or_create_collection(
-        client, embedding_function, "shareea_books"
+        client, embedding_function, BOOK_COLLECTION
     )
-    state_path = _state_path(index_dir, "shareea_books")
+    state_path = _state_path(index_dir, BOOK_COLLECTION)
     state_fingerprint = None
     state_source_dir = None
     if state_path.exists():
@@ -201,7 +203,7 @@ def index_book_pdfs(
     if indexed_chunks == 0:
         raise ValueError("No searchable text was extracted from the PDF collection.")
     collection.delete(where={"fingerprint": {"$ne": fingerprint}})
-    _save_index_state(index_dir, "shareea_books", fingerprint, source_dir)
+    _save_index_state(index_dir, BOOK_COLLECTION, fingerprint, source_dir)
     return collection, indexed_chunks, skipped_pages
 
 
@@ -209,7 +211,7 @@ def active_book_fingerprint(
     index_dir: Path = INDEX_DIR,
     source_dir: Path | None = None,
 ) -> str | None:
-    state_path = _state_path(index_dir, "shareea_books")
+    state_path = _state_path(index_dir, BOOK_COLLECTION)
     if not state_path.exists():
         return None
     state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -280,7 +282,7 @@ def _transcript_text(video_id: str) -> str:
 
 def index_channel_transcripts(
     client: chromadb.ClientAPI,
-    embedding_function: SentenceTransformerEmbeddingFunction,
+    embedding_function: OllamaEmbeddingFunction,
     max_videos: int = 100,
 ) -> tuple[chromadb.Collection, dict[str, int | list[str]]]:
     if max_videos < 0:
@@ -290,7 +292,7 @@ def index_channel_transcripts(
     if not entries:
         raise ValueError("No videos could be listed from the configured channels.")
 
-    collection = _get_or_create_collection(client, embedding_function, "shareea_videos")
+    collection = _get_or_create_collection(client, embedding_function, VIDEO_COLLECTION)
 
     stats: dict[str, int | list[str]] = {
         "videos_indexed": 0,

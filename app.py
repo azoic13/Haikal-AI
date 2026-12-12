@@ -9,10 +9,12 @@ import streamlit as st
 from chromadb.utils import embedding_functions
 
 from shareea_ai import (
+    BOOK_COLLECTION,
     CHANNELS,
     DATA_DIR,
     INDEX_DIR,
     SOURCE_DIR,
+    VIDEO_COLLECTION,
     active_book_fingerprint,
     archive_fingerprint,
     cached_drive_source_dir,
@@ -23,6 +25,9 @@ from shareea_ai import (
     save_drive_source_dir,
     safe_extract_pdf_archive,
 )
+
+OLLAMA_URL = os.getenv("SHAREEA_OLLAMA_URL", "http://localhost:11434")
+EMBEDDING_MODEL = "bge-m3"
 
 
 st.set_page_config(
@@ -44,17 +49,19 @@ st.markdown(
 
 @st.cache_resource
 def get_search_resources():
-    embedding_function = embedding_functions.SentenceTransformerEmbeddingFunction(
-        model_name="paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_function = embedding_functions.OllamaEmbeddingFunction(
+        url=OLLAMA_URL,
+        model_name=EMBEDDING_MODEL,
+        timeout=180,
     )
     client = chromadb.PersistentClient(path=str(INDEX_DIR))
     books = client.get_or_create_collection(
-        name="shareea_books",
+        name=BOOK_COLLECTION,
         embedding_function=embedding_function,
         metadata={"hnsw:space": "cosine"},
     )
     videos = client.get_or_create_collection(
-        name="shareea_videos",
+        name=VIDEO_COLLECTION,
         embedding_function=embedding_function,
         metadata={"hnsw:space": "cosine"},
     )
@@ -224,10 +231,8 @@ with st.sidebar:
         "Ollama model",
         value=os.getenv("SHAREEA_OLLAMA_MODEL", "gemma4:12b"),
     )
-    ollama_endpoint = st.text_input(
-        "Ollama address",
-        value=os.getenv("SHAREEA_OLLAMA_URL", "http://localhost:11434"),
-    )
+    ollama_endpoint = OLLAMA_URL
+    st.caption(f"Embeddings: `{EMBEDDING_MODEL}` — run `ollama pull {EMBEDDING_MODEL}` if missing.")
     if st.button("Clear conversation", use_container_width=True):
         st.session_state.messages = []
         st.rerun()

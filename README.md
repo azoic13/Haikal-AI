@@ -18,10 +18,12 @@ research aid, not a substitute for a qualified scholar.
    ```sh
    ollama list
    ollama pull gemma4:12b
+   ollama pull bge-m3
    ```
 
    The app defaults to `gemma4:12b`. If you use another installed model, enter
-   its exact name from `ollama list` in the app's sidebar.
+   its exact name from `ollama list` in the app's sidebar. `bge-m3` is the
+   separate multilingual embedding model used to search the local source index.
 3. Install Python dependencies and start the app:
 
    ```sh
@@ -47,7 +49,6 @@ in the repository. To use a Google Drive archive instead of the checked-in
 “Anyone with the link” URL to a ZIP containing PDFs. The app downloads and
 extracts PDF files only.
 
-The local embedding model is downloaded on first use. Ollama and that model,
-the embedding model, Python packages, and the computer running the app are
-required; the app has no API billing but first-time model/index downloads can
-take time and disk space.
+Ollama runs both models locally, so the app has no API billing and does not
+send questions or passages to a hosted model. `bge-m3` is about 1.2 GB; initial
+model and PDF-index downloads can take time and disk space.
