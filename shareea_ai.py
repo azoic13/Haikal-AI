@@ -413,7 +413,6 @@ def download_drive_archive(url: str, data_dir: Path) -> Path:
         id=file_id,
         output=str(archive_path),
         quiet=False,
-        fuzzy=True,
     )
     if result is None or not archive_path.is_file() or archive_path.stat().st_size == 0:
         raise RuntimeError("Google Drive did not provide a downloadable ZIP file.")

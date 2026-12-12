@@ -2,11 +2,13 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from shareea_ai import (
     CHANNELS,
     _drive_file_id,
     cached_drive_source_dir,
+    download_drive_archive,
     safe_extract_pdf_archive,
     save_drive_source_dir,
     split_text,
@@ -29,6 +31,27 @@ class SplitTextTests(unittest.TestCase):
 
 
 class DriveArchiveTests(unittest.TestCase):
+    def test_download_uses_explicit_drive_id_without_fuzzy_option(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            data_dir = Path(temporary_directory)
+
+            def fake_download(id, output, quiet):
+                with zipfile.ZipFile(output, "w") as archive:
+                    archive.writestr("source.pdf", b"pdf")
+                return output
+
+            with patch("shareea_ai.gdown.download", side_effect=fake_download) as download:
+                archive_path = download_drive_archive(
+                    "https://drive.google.com/file/d/example_id/view",
+                    data_dir,
+                )
+                self.assertTrue(zipfile.is_zipfile(archive_path))
+                download.assert_called_once_with(
+                    id="example_id",
+                    output=str(data_dir / "knowledge_source.zip"),
+                    quiet=False,
+                )
+
     def test_imported_drive_source_path_is_reused(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             data_dir = Path(temporary_directory) / "app-data"
