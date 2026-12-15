@@ -11,6 +11,7 @@ from shareea_ai import (
     BOOK_COLLECTION,
     active_book_fingerprint,
     index_book_pdfs,
+    load_public_chroma_collection,
     migrate_chroma_documents,
     retrieve_sources,
     safe_extract_chroma_archive,
@@ -217,6 +218,48 @@ class PdfIndexTests(unittest.TestCase):
         self.assertEqual(migrated_count, 1)
         self.assertEqual(results[0]["title"], "Fatawa Book")
         self.assertEqual(results[0]["page"], 7)
+
+    def test_public_loader_opens_existing_index_without_reembedding(self):
+        legacy_dir = self.root / "public_legacy_db"
+        legacy_client = chromadb.PersistentClient(path=str(legacy_dir))
+        embeddings = DeterministicEmbeddings()
+        legacy_collection = legacy_client.get_or_create_collection(
+            "religious_knowledge",
+            embedding_function=embeddings,
+            metadata={"hnsw:space": "cosine"},
+        )
+        legacy_collection.upsert(
+            ids=["legacy-1"],
+            documents=["A stored passage with its original vector."],
+            metadatas=[{"source": "Hadith Book", "page": 12}],
+        )
+        archive_path = self.root / "public_legacy_db.zip"
+        with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in legacy_dir.rglob("*"):
+                if path.is_file():
+                    archive.write(path, path.relative_to(legacy_dir))
+
+        with patch(
+            "shareea_ai.download_drive_archive",
+            return_value=archive_path,
+        ):
+            collection, count, collection_name = load_public_chroma_collection(
+                "public-file-id",
+                embeddings,
+                data_dir=self.root / "public-data",
+            )
+
+        results = collection.query(
+            query_texts=["stored passage"],
+            n_results=1,
+            include=["documents", "metadatas"],
+        )
+        self.assertEqual(count, 1)
+        self.assertEqual(collection_name, "religious_knowledge")
+        self.assertEqual(
+            results["documents"][0][0],
+            "A stored passage with its original vector.",
+        )
 
 
 class RetrievalScopeTests(unittest.TestCase):

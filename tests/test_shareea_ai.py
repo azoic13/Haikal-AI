@@ -4,14 +4,19 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
+
 from shareea_ai import (
     CHANNELS,
     _drive_file_id,
+    _youtube_api_get,
+    _youtube_channel_id,
     cached_drive_source_dir,
     cached_drive_source_kind,
     download_drive_archive,
     safe_extract_pdf_archive,
     save_drive_source_dir,
+    search_online_video_transcripts,
     split_text,
 )
 
@@ -49,7 +54,7 @@ class DriveArchiveTests(unittest.TestCase):
                 self.assertTrue(zipfile.is_zipfile(archive_path))
                 download.assert_called_once_with(
                     id="example_id",
-                    output=str(data_dir / "knowledge_source.zip"),
+                    output=str(data_dir / "knowledge_source_example_id.zip"),
                     quiet=False,
                 )
 
@@ -110,6 +115,82 @@ class SourceScopeTests(unittest.TestCase):
                 "https://www.youtube.com/@fatawaaladwy",
             ],
         )
+
+    def test_video_search_is_constrained_to_configured_channel_ids(self):
+        _youtube_channel_id.cache_clear()
+        allowed_channel_ids = {
+            "@mostafaaladwy": "channel-mostafa",
+            "@fatawaaladwy": "channel-fatawa",
+        }
+        search_channel_ids = []
+
+        def fake_api_get(path, params):
+            if path == "channels":
+                return {"items": [{"id": allowed_channel_ids[params["forHandle"]]}]}
+            search_channel_ids.append(params["channelId"])
+            self.assertEqual(params["maxResults"], 1)
+            self.assertEqual(params["type"], "video")
+            if params["channelId"] == "channel-mostafa":
+                video_id, title = "abcdefghijk", "Mostafa video"
+            else:
+                video_id, title = "lmnopqrstuv", "Fatawa video"
+            return {
+                "items": [
+                    {
+                        "id": {"videoId": video_id},
+                        "snippet": {
+                            "title": title,
+                            "channelId": params["channelId"],
+                        },
+                    },
+                    {
+                        "id": {"videoId": "zyxwvutsrqp"},
+                        "snippet": {
+                            "title": "Incorrect channel result",
+                            "channelId": "unrelated-channel",
+                        },
+                    }
+                ]
+            }
+
+        with patch("shareea_ai._youtube_api_get", side_effect=fake_api_get):
+            with patch(
+                "shareea_ai._transcript_text",
+                return_value="The answer concerns prayer and worship.",
+            ) as transcript:
+                results, errors = search_online_video_transcripts(
+                    "prayer",
+                    api_key="test-key",
+                    max_per_channel=1,
+                )
+
+        self.assertEqual(
+            search_channel_ids,
+            ["channel-mostafa", "channel-fatawa"],
+        )
+        self.assertEqual(len(results), 2)
+        self.assertEqual(errors, [])
+        self.assertEqual(transcript.call_count, 2)
+        _youtube_channel_id.cache_clear()
+
+    def test_online_video_lookup_requires_api_key(self):
+        results, errors = search_online_video_transcripts(
+            "prayer",
+            api_key="",
+        )
+
+        self.assertEqual(results, [])
+        self.assertIn("YOUTUBE_API_KEY", errors[0])
+
+    def test_api_transport_errors_do_not_include_query_credentials(self):
+        with patch(
+            "shareea_ai.requests.get",
+            side_effect=requests.Timeout("key=secret-value"),
+        ):
+            with self.assertRaises(RuntimeError) as error:
+                _youtube_api_get("search", {"key": "secret-value"})
+
+        self.assertNotIn("secret-value", str(error.exception))
 
 
 if __name__ == "__main__":

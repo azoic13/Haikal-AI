@@ -6,14 +6,15 @@ import re
 import shutil
 import stat
 import zipfile
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from typing import Callable, Iterable
 
 import chromadb
 import gdown
+import requests
 from chromadb.utils.embedding_functions import OllamaEmbeddingFunction
 from pypdf import PdfReader
-from yt_dlp import YoutubeDL
 from youtube_transcript_api import YouTubeTranscriptApi
 
 
@@ -27,10 +28,12 @@ VIDEO_COLLECTION = "shareea_videos_v2"
 CHANNELS = (
     {
         "name": "Mostafa El Adawy",
+        "handle": "@mostafaaladwy",
         "url": "https://www.youtube.com/@mostafaaladwy",
     },
     {
         "name": "Fatawa Al Adawy",
+        "handle": "@fatawaaladwy",
         "url": "https://www.youtube.com/@fatawaaladwy",
     },
 )
@@ -38,8 +41,8 @@ CHANNELS = (
 CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 180
 PDF_BATCH_SIZE = 32
-YOUTUBE_BATCH_SIZE = 32
 MAX_ARCHIVE_UNPACKED_BYTES = 3 * 1024**3
+YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3"
 
 
 def split_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
@@ -241,40 +244,6 @@ def active_book_fingerprint(
     return fingerprint
 
 
-def _channel_entries(max_per_channel: int) -> list[dict[str, str]]:
-    entries = []
-    options = {
-        "quiet": True,
-        "no_warnings": True,
-        "extract_flat": "in_playlist",
-        "skip_download": True,
-    }
-    with YoutubeDL(options) as youtube:
-        for channel in CHANNELS:
-            info = youtube.extract_info(f"{channel['url']}/videos", download=False)
-            if not info:
-                continue
-            channel_entries = []
-            for entry in info.get("entries") or []:
-                if not entry or not entry.get("id"):
-                    continue
-                video_id = str(entry["id"])
-                if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
-                    continue
-                channel_entries.append(
-                    {
-                        "id": video_id,
-                        "title": str(entry.get("title") or "Untitled video"),
-                        "url": f"https://www.youtube.com/watch?v={video_id}",
-                        "channel": channel["name"],
-                    }
-                )
-                if max_per_channel and len(channel_entries) >= max_per_channel:
-                    break
-            entries.extend(channel_entries)
-    return entries
-
-
 def _transcript_text(video_id: str) -> str:
     transcript = YouTubeTranscriptApi().fetch(video_id, languages=["ar", "en"])
     return " ".join(
@@ -284,73 +253,138 @@ def _transcript_text(video_id: str) -> str:
     )
 
 
-def index_channel_transcripts(
-    client: chromadb.ClientAPI,
-    embedding_function: OllamaEmbeddingFunction,
-    max_videos: int = 100,
-) -> tuple[chromadb.Collection, dict[str, int | list[str]]]:
-    if max_videos < 0:
-        raise ValueError("max_videos must be zero (all videos) or a positive number.")
-
-    entries = _channel_entries(max_videos)
-    if not entries:
-        raise ValueError("No videos could be listed from the configured channels.")
-
-    collection = _get_or_create_collection(client, embedding_function, VIDEO_COLLECTION)
-
-    stats: dict[str, int | list[str]] = {
-        "videos_indexed": 0,
-        "chunks_indexed": 0,
-        "unavailable": 0,
-        "errors": [],
+def _normalized_terms(text: str) -> set[str]:
+    text = re.sub(r"[\u064B-\u065F\u0670]", "", text.lower())
+    return {
+        term
+        for term in re.findall(r"[a-z0-9\u0600-\u06ff]+", text)
+        if len(term) > 1
     }
-    batch_ids: list[str] = []
-    batch_documents: list[str] = []
-    batch_metadatas: list[dict] = []
 
-    def flush_batch() -> None:
-        if not batch_ids:
-            return
-        collection.upsert(
-            ids=batch_ids,
-            documents=batch_documents,
-            metadatas=batch_metadatas,
+
+def _transcript_excerpt(text: str, query: str, max_chars: int = 1400) -> str:
+    chunks = split_text(text, chunk_size=max_chars, overlap=160)
+    if not chunks:
+        return ""
+    terms = _normalized_terms(query)
+    ranked = sorted(
+        enumerate(chunks),
+        key=lambda item: (
+            len(terms & _normalized_terms(item[1])),
+            -item[0],
+        ),
+        reverse=True,
+    )
+    best_chunk = ranked[0][1]
+    return best_chunk[:max_chars]
+
+
+def _youtube_api_get(path: str, params: dict) -> dict:
+    try:
+        response = requests.get(
+            f"{YOUTUBE_API_BASE}/{path}",
+            params=params,
+            timeout=(5, 20),
         )
-        stats["chunks_indexed"] = int(stats["chunks_indexed"]) + len(batch_ids)
-        batch_ids.clear()
-        batch_documents.clear()
-        batch_metadatas.clear()
-
-    for video in entries:
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            f"YouTube Data API request failed ({type(exc).__name__})."
+        ) from None
+    if not response.ok:
         try:
-            transcript = _transcript_text(video["id"])
-        except Exception as exc:
-            stats["unavailable"] = int(stats["unavailable"]) + 1
-            errors = stats["errors"]
-            assert isinstance(errors, list)
-            errors.append(f"{video['title']}: {exc}")
-            continue
+            detail = response.json().get("error", {}).get("message", "")
+        except ValueError:
+            detail = ""
+        api_key = params.get("key")
+        if api_key and detail:
+            detail = detail.replace(str(api_key), "[redacted]")
+        suffix = f": {detail}" if detail else ""
+        raise RuntimeError(f"YouTube Data API returned HTTP {response.status_code}{suffix}")
+    payload = response.json()
+    if not isinstance(payload, dict):
+        raise RuntimeError("YouTube Data API returned an invalid response.")
+    return payload
 
-        chunks = split_text(transcript)
-        if not chunks:
-            stats["unavailable"] = int(stats["unavailable"]) + 1
+
+@lru_cache(maxsize=8)
+def _youtube_channel_id(api_key: str, handle: str) -> str:
+    payload = _youtube_api_get(
+        "channels",
+        {
+            "part": "id",
+            "forHandle": handle,
+            "key": api_key,
+        },
+    )
+    items = payload.get("items") or []
+    if not items or not items[0].get("id"):
+        raise ValueError(f"YouTube could not find the configured channel {handle}.")
+    return str(items[0]["id"])
+
+
+def search_online_video_transcripts(
+    query: str,
+    api_key: str,
+    max_per_channel: int = 10,
+) -> tuple[list[dict], list[str]]:
+    if not query.strip():
+        return [], []
+    if not api_key.strip():
+        return [], ["Add a YouTube Data API key as YOUTUBE_API_KEY to enable video search."]
+    if max_per_channel < 1:
+        raise ValueError("max_per_channel must be positive.")
+
+    results: list[dict] = []
+    errors: list[str] = []
+    for channel in CHANNELS:
+        try:
+            channel_id = _youtube_channel_id(api_key, channel["handle"])
+            search = _youtube_api_get(
+                "search",
+                {
+                    "part": "snippet",
+                    "type": "video",
+                    "channelId": channel_id,
+                    "q": query,
+                    "order": "relevance",
+                    "maxResults": max_per_channel,
+                    "key": api_key,
+                },
+            )
+        except Exception as exc:
+            errors.append(f"{channel['name']} YouTube search failed: {exc}")
             continue
-        stats["videos_indexed"] = int(stats["videos_indexed"]) + 1
-        for chunk_number, chunk in enumerate(chunks):
-            batch_ids.append(f"{video['id']}-{chunk_number}")
-            batch_documents.append(chunk)
-            batch_metadatas.append(
+        for item in search.get("items") or []:
+            video_id = str(item.get("id", {}).get("videoId") or "")
+            snippet = item.get("snippet") or {}
+            if (
+                not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id)
+                or snippet.get("channelId") != channel_id
+            ):
+                continue
+            try:
+                transcript = _transcript_text(video_id)
+            except Exception as exc:
+                if len(errors) < 10:
+                    errors.append(
+                        f"Captions unavailable for {snippet.get('title', video_id)}: {exc}"
+                    )
+                continue
+            excerpt = _transcript_excerpt(transcript, query)
+            if not excerpt:
+                continue
+            results.append(
                 {
                     "kind": "video",
-                    "title": video["title"],
-                    "url": video["url"],
-                    "channel": video["channel"],
+                    "title": str(snippet.get("title") or "Untitled video"),
+                    "text": excerpt,
+                    "distance": 1.0,
+                    "url": f"https://www.youtube.com/watch?v={video_id}",
+                    "channel": channel["name"],
+                    "page": None,
                 }
             )
-            if len(batch_ids) >= YOUTUBE_BATCH_SIZE:
-                flush_batch()
-    flush_batch()
-    return collection, stats
+    return results, errors
 
 
 def retrieve_sources(
@@ -410,9 +444,16 @@ def _drive_file_id(url: str) -> str:
 
 
 def download_drive_archive(url: str, data_dir: Path) -> Path:
-    file_id = _drive_file_id(url.strip())
+    value = url.strip()
+    file_id = (
+        value
+        if re.fullmatch(r"[A-Za-z0-9_-]+", value)
+        else _drive_file_id(value)
+    )
     data_dir.mkdir(parents=True, exist_ok=True)
-    archive_path = data_dir / "knowledge_source.zip"
+    archive_path = data_dir / f"knowledge_source_{file_id}.zip"
+    if archive_path.is_file() and zipfile.is_zipfile(archive_path):
+        return archive_path
     result = gdown.download(
         id=file_id,
         output=str(archive_path),
@@ -561,6 +602,64 @@ def safe_extract_chroma_archive(archive_path: Path, destination: Path) -> Path:
             "This archive may need to be exported again, or the original PDFs may be required."
         )
     return destination
+
+
+def load_public_chroma_collection(
+    file_id: str,
+    embedding_function: object,
+    data_dir: Path = DATA_DIR,
+    collection_name: str | None = None,
+) -> tuple[chromadb.Collection, int, str]:
+    archive_path = download_drive_archive(file_id, data_dir)
+    archive_key = archive_fingerprint(archive_path)
+    extracted_dir = data_dir / "public_chroma_sources" / archive_key
+    if not list(extracted_dir.rglob("chroma.sqlite3")):
+        safe_extract_chroma_archive(archive_path, extracted_dir)
+
+    database_files = list(extracted_dir.rglob("chroma.sqlite3"))
+    if len(database_files) != 1:
+        raise ValueError("Expected exactly one Chroma database in the Drive archive.")
+
+    legacy_client = chromadb.PersistentClient(path=str(database_files[0].parent))
+    available = legacy_client.list_collections()
+    available_names = [
+        item if isinstance(item, str) else item.name
+        for item in available
+    ]
+    if not available_names:
+        raise ValueError("The Drive archive contains no Chroma collections.")
+
+    if collection_name:
+        if collection_name not in available_names:
+            raise ValueError(
+                f"Collection '{collection_name}' was not found in the Drive archive. "
+                f"Available collections: {', '.join(available_names)}"
+            )
+        selected_name = collection_name
+    elif "religious_knowledge" in available_names:
+        selected_name = "religious_knowledge"
+    else:
+        counts = {
+            name: legacy_client.get_collection(
+                name,
+                embedding_function=None,
+            ).count()
+            for name in available_names
+        }
+        selected_name = max(counts, key=counts.get)
+
+    collection = legacy_client.get_collection(
+        selected_name,
+        embedding_function=embedding_function,
+    )
+    sample = collection.get(limit=1, include=["documents"])
+    documents = sample.get("documents") or []
+    if not any(isinstance(document, str) and document.strip() for document in documents):
+        raise ValueError(
+            "The selected Chroma collection does not contain stored document text. "
+            "A text-bearing Chroma ZIP or the original PDFs are required."
+        )
+    return collection, collection.count(), selected_name
 
 
 def migrate_chroma_documents(
