@@ -1,21 +1,64 @@
-name: Check PDF sources
+name: Rebuild library from original PDFs
 on:
   push:
     branches: [shareea-library-build]
+    paths: ['rebuild.py', '.github/workflows/library.yml']
 permissions:
   contents: read
 jobs:
-  verify:
+  pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [60,61,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify original scans are accessible before OCR
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install OCR and verify the Arabic model
         run: |
-          set -eu
-          source='knowledge_source/Fatawa Ibn Taymiyyah/ar_24_Fatawa_Ibn_Taymiyyah.pdf'
-          test "$(find knowledge_source -iname '*.pdf' | wc -l)" -eq 62
-          curl -fsSL --retry 2 "https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA/${source// /%20}" -o /tmp/volume24.pdf
-          echo '758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba  /tmp/volume24.pdf' | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+          pip install pymupdf==1.26.6
+          mkdir lang
+          cp "$(find /usr/share/tesseract-ocr -name eng.traineddata | head -1)" lang/
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ara.traineddata -o lang/ara.traineddata
+          echo 'ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896  lang/ara.traineddata' | sha256sum -c -
+      - name: Extract original page text or run OCR
+        run: TESSDATA_PREFIX="$PWD/lang" python rebuild.py ${{ matrix.book }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-${{ matrix.book }}
+          path: build/
+          if-no-files-found: error
+          retention-days: 3
+  index:
+    needs: pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pages-*
+          path: build
+          merge-multiple: true
+      - name: Verify coverage and build SQLite search database
+        run: python rebuild.py assemble
+      - name: Save verified data to a new branch without changing the app
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add release/
+          git commit -m "Publish rebuilt search data for run $GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/shareea-data-$GITHUB_RUN_ID"
