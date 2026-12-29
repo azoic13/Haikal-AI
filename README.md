@@ -81,3 +81,18 @@ For a local preview put the same settings in .streamlit/secrets.toml and run
   export a smaller collection or deploy a text-only database separately.
 - Tests — run python -m unittest discover -s tests from this directory. Tests use
   temporary data, local fixtures and mocks. They do not access live model services.
+
+## Checking an excerpt against the scan
+
+Recognized PDF names link to the source folder's corresponding GitHub file.
+The Arabic Ibn Kathir collection link may represent another edition.
+For Fatawa volume 24, use the scan toggle and PDF page number to inspect
+the print. Opening the viewer fetches the checksum-verified PDF from GitHub
+on the server. This preview sends no search text to GitHub.
+
+The proposed page is an estimate based on overlap of Arabic word pairs.
+Adjacent pages can both match a chunk. Verify the scan before quoting.
+The search database has not been rewritten. The file vol24.pairs contains
+compact word-pair fingerprints, one line per page. To regenerate offline,
+install PyMuPDF and Tesseract 5 with tessdata_best Arabic data, then run
+python build_page_pairs.py PATH_TO_VOLUME_24 PATH_TO_TESSDATA.

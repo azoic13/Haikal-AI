@@ -8,6 +8,7 @@ from collections import deque
 from threading import Lock
 
 import streamlit as st
+import originals
 
 from search import reading_text, MiniLM, build_index, combine, lexical, semantic, terms
 from shareea_ai import (DATA_DIR, archive_fingerprint, download_drive_archive,
@@ -76,6 +77,39 @@ def videos(query):
 def excerpt_html(text):
     return ('<div class="excerpt" dir="auto">' +
             escape(reading_text(text)) + '</div>')
+
+
+@st.fragment
+def show_scan(key, candidate, ar):
+    def tr(a, b):
+        return a if ar else b
+    label = (tr(f"عرض الأصل · صفحة محتملة {candidate}", f"View scan · possible page {candidate}")
+             if candidate else tr("تصفح المجلد المصوّر", "Browse scanned volume"))
+    if not st.toggle(label, key="open_" + key):
+        return
+    page = st.number_input(tr("صفحة ملف PDF", "PDF page"), 1, 400, candidate or 1,
+                           key="page_" + key)
+    try:
+        with st.spinner(tr("تحميل الصفحة…", "Loading page…")):
+            image = originals.page_image(originals.fetch_volume(), page)
+        st.image(image, width="stretch")
+    except Exception as exc:
+        report("scan", exc)
+        st.info(tr("تعذر عرض الصفحة. افتح ملف الكتاب أعلاه.", "Preview unavailable. Open the PDF link above."))
+
+
+def original_source(item, n, ar):
+    rel = originals.lookup(item["title"])
+    if not rel:
+        return
+    if rel.startswith("knowledge_source/Tafsir Ibn Kathir/"):
+        label = "تفسير ابن كثير · قد تختلف الطبعة" if ar else "Tafsir PDF · edition may differ"
+    else:
+        label = "فتح الكتاب على GitHub" if ar else "Open book on GitHub"
+    st.link_button(label, originals.github_link(rel))
+    if rel == originals.lookup(originals.BOOK):
+        key = hashlib.sha256(item["text"].encode()).hexdigest()[:20]
+        show_scan(f"{n}_{key}", originals.suggest(item["text"]), ar)
 
 
 def main():
@@ -180,6 +214,8 @@ def main():
                     st.html(excerpt_html(item["text"]))
             else:
                 st.html(excerpt_html(item["text"]))
+            if item["kind"] == "book":
+                original_source(item, n, ar)
             if item["kind"] == "video":
                 st.link_button(tr("مشاهدة الفيديو", "Watch video"), item["url"])
     if st.button(tr("مسح النتائج", "Clear results")):

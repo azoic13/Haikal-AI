@@ -9,3 +9,4 @@ requests==2.34.2
 streamlit==1.69.0
 tokenizers==1.0.1
 youtube-transcript-api==1.2.6
+pypdfium2==5.16.1
