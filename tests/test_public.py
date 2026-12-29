@@ -26,13 +26,35 @@ class PublicTests(unittest.TestCase):
         self.assertEqual([p["key"] for p in hits], ["a", "b"])
         self.assertTrue(hits[-1]["related"])
 
+    def test_ocr_and_contents_demoted(self):
+        from search import reading_text
+        good = passage("صلاه المسافر في السفر", {}, "a")
+        noisy = passage("صلاه المسافر من جنس \u200eDe\u200f القيم", {}, "b")
+        toc = passage("صلاة المسافر " + "تفسير سوره 123 44 " * 5, {}, "c")
+        hits = combine("صلاة المسافر", [noisy, toc, good], [])
+        self.assertEqual([p["flag"] for p in hits], ["", "ocr", "index"])
+        self.assertFalse(hits[0]["related"])
+        self.assertEqual(reading_text("صَلَاة \u200e12\u200f المسافر"), "صَلَاة 12 المسافر")
+        self.assertEqual(hits[1]["text"], noisy["text"])
+
+    def test_taa_marbuta_in_legacy_index(self):
+        from search import build_index, lexical
+        from unittest.mock import Mock
+        col = Mock()
+        col.count.return_value = 1
+        col.get.return_value = dict(ids=["a"], documents=["صلاه المسافر"])
+        with tempfile.TemporaryDirectory() as d:
+            index = Path(d) / "example.fts"
+            build_index(col, index)
+            self.assertEqual(lexical(index, "صلاة")[0]["text"], "صلاه المسافر")
+
     def test_streamlit_archive(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             src = root / "src"
             client = chromadb.PersistentClient(path=str(src))
             col = client.create_collection("religious_knowledge", embedding_function=None)
-            col.add(ids=["1", "2"], documents=["صَلَاة المسافر", "كتاب الزكاة"],
+            col.add(ids=["1", "2"], documents=["صَلَاة المسافر <script>", "كتاب الزكاة"],
                     embeddings=[[1., 0.], [0., 1.]], metadatas=[{"source":"Book A","page":12},{"title":"B"}])
             class Model:
                 def encode(self, text):
@@ -51,10 +73,12 @@ class PublicTests(unittest.TestCase):
                 app.text_input[0].input("صلاة المسافر")
                 app.button[0].click().run()
                 self.assertFalse(app.exception)
-                shown = " ".join(t.value for t in app.text)
+                shown = " ".join(t.value for t in app.text) + " ".join(t.proto.body for t in app.get("html"))
                 for value in ("[S1]", "12", "Book A", "صَلَاة المسافر"):
                     self.assertIn(value, shown)
                 self.assertNotIn("الزكاة", shown)
+                self.assertIn("&lt;script&gt;", shown)
+                self.assertIn('dir="auto"', shown)
                 app.text_input[0].input("الكواكب")
                 app.button[0].click().run()
                 self.assertTrue(app.info)

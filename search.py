@@ -58,12 +58,50 @@ def lexical(path, query):
     tokens = terms(query)
     if not tokens:
         return []
-    expression = " OR ".join('"' + term + '"' for term in tokens)
+    # Older Arabic exports often folded taa marbuta into haa. Expand only
+    # the search expression, never the source text or the stored vectors.
+    def clause(term):
+        if term.endswith("ة"):
+            return f'("{term}" OR "{term[:-1]}ه")'
+        return f'"{term}"'
+    clauses = list(map(clause, tokens))
+    matches = {}
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        return [passage(doc, {"title": title, "page": page}, key)
-                for key, title, page, doc in db.execute(
-                    "SELECT id,title,page,original FROM books WHERE books MATCH ? ORDER BY rank LIMIT 30",
-                    (expression,))]
+        for joiner in ([" AND ", " OR "] if len(tokens) > 1 else [" OR "]):
+            for key, title, page, doc in db.execute(
+                    "SELECT id,title,page,original FROM books WHERE books MATCH ? ORDER BY rank LIMIT 160",
+                    (joiner.join(clauses),)):
+                matches[key] = passage(doc, {"title": title, "page": page}, key)
+                if len(matches) == 160:
+                    return list(matches.values())
+    return list(matches.values())
+
+
+BIDI_CONTROLS = re.compile(r"[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+
+def reading_text(text):
+    # Browser supplies the paragraph direction. Do not reverse strings,
+    # discard apparent Latin words or rewrite the author's wording.
+    return BIDI_CONTROLS.sub("", text)
+
+
+def quality_flag(text):
+    arabic = len(re.findall(r"[ء-ي]", text))
+    latin = re.findall("[a-zA-Z]+", text)
+    if arabic < 10 or sum(map(len, latin)) > arabic:
+        return ""
+    if len(latin) >= 3 or (latin and BIDI_CONTROLS.search(text)):
+        return "ocr"
+    if (len(re.findall(r"\d+", text)) >= 8 and
+            (sum(c.isdigit() for c in text) * 6 > arabic or
+             len(re.findall(r"تفسير سور|الفهارس|الايت|الآيات|انظر تفسير", text)) >= 3)):
+        return "index"
+    return ""
+
+
+def match_key(token):
+    return token.removesuffix("ة") + "ه" if token.endswith("ة") else token
 
 
 def combine(query, lexical_hits, vector_hits, limit=8):
@@ -74,7 +112,8 @@ def combine(query, lexical_hits, vector_hits, limit=8):
             key = item["key"]
             pool[key] = item
             scores[key] = scores.get(key, 0) + 1 / (60 + rank)
-    wanted = set(terms(query))
+    wanted = {match_key(t) for t in terms(query)}
+    phrase = " ".join(map(match_key, words(query)))
     seen, results = set(), []
     for key in sorted(pool, key=scores.get, reverse=True):
         p = pool[key]
@@ -82,9 +121,14 @@ def combine(query, lexical_hits, vector_hits, limit=8):
         if not normalized or normalized in seen:
             continue
         seen.add(normalized)
-        overlap = len(wanted.intersection(normalized.split()))
-        results.append(dict(p, related=overlap < min(2, max(1, len(wanted)))))
-    return sorted(results, key=lambda p: p["related"])[:limit]
+        tokens = list(map(match_key, normalized.split()))
+        overlap = len(wanted.intersection(tokens))
+        exact = bool(phrase) and f" {phrase} " in f" {' '.join(tokens)} "
+        flag = quality_flag(p["text"])
+        related = overlap < min(2, max(1, len(wanted)))
+        priority = (related, bool(flag), -overlap, not exact)
+        results.append((priority, dict(p, related=related, flag=flag)))
+    return [p for _, p in sorted(results, key=lambda pair: pair[0])[:limit]]
 
 
 class MiniLM:

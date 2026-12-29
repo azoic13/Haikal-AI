@@ -1,5 +1,6 @@
 """Public, read-only library. No remote generative model is required."""
 import hashlib
+from html import escape
 import logging
 import os
 import time
@@ -8,7 +9,7 @@ from threading import Lock
 
 import streamlit as st
 
-from search import MiniLM, build_index, combine, lexical, semantic, terms
+from search import reading_text, MiniLM, build_index, combine, lexical, semantic, terms
 from shareea_ai import (DATA_DIR, archive_fingerprint, download_drive_archive,
                         load_public_chroma_collection, search_online_video_transcripts)
 
@@ -72,6 +73,11 @@ def videos(query):
     return hits[:4], bool(errors)
 
 
+def excerpt_html(text):
+    return ('<div class="excerpt" dir="auto">' +
+            escape(reading_text(text)) + '</div>')
+
+
 def main():
     st.set_page_config(page_title="شريعة | Sharee’a", page_icon="📖", layout="centered")
     ar = st.sidebar.radio("اللغة / Language", ["العربية", "English"], horizontal=True) == "العربية"
@@ -81,8 +87,16 @@ def main():
     .block-container{max-width:840px;padding-top:3.4rem}
     [data-testid="stMain"] p{line-height:1.9;unicode-bidi:plaintext}
     [data-testid="stTextInput"] input{unicode-bidi:plaintext;text-align:start}
+    .excerpt {font-family:"Noto Naskh Arabic","Traditional Arabic",Tahoma,Arial,sans-serif;
+        font-size:1.22rem;line-height:2.1;letter-spacing:normal;text-align:start;
+        white-space:pre-line;overflow-wrap:anywhere;unicode-bidi:isolate}
     h1 {color:#228878}
     </style>""", unsafe_allow_html=True)
+    if ar:
+        st.markdown("""<style>
+        [data-testid="stMain"] :is(h1,p,input,[data-testid="stText"]){
+            direction:rtl;text-align:right;letter-spacing:normal}
+        </style>""", unsafe_allow_html=True)
     st.title(tr("شريعة  ·  مكتبة البحث", "Sharee’a  ·  Library search"))
     st.caption(tr("نصوص من المصادر الأصلية للبحث والمراجعة. لا تُعدّ فتوى شخصية.",
                   "Search original excerpts for research. These results are not personal rulings."))
@@ -146,16 +160,26 @@ def main():
     st.text(q)
     if not results:
         st.info(tr("لم أجد نصوصًا مطابقة. جرّب كلمات أخرى.", "No matching passages. Try different terms."))
+    if any(p.get("kind") == "book" for p in results):
+        st.caption(tr("قد يخطئ التعرّف الآلي على النص. راجع الصفحة الأصلية قبل الاقتباس.",
+                      "Text recognition may contain errors. Check the original page before quoting."))
     for n, item in enumerate(results, 1):
         with st.container(border=True):
             page = item.get("page")
             label = f"[S{n}]  " + item["title"]
             if page is not None and page != "":
                 label += tr("  ·  ص ", "  ·  p. ") + str(page)
-            st.text(label)
+            st.text("\u2066" + label.replace(item["title"], "\u2068" + reading_text(item["title"]) + "\u2069", 1) + "\u2069")
             if item.get("related"):
                 st.caption(tr("تطابق جزئي أو دلالي فقط", "Partial or semantic match only"))
-            st.text(item["text"])
+            flag = item.get("flag")
+            if flag:
+                title = (tr("نص قد يحتوي على أخطاء في القراءة الآلية", "Possible OCR errors")
+                         if flag == "ocr" else tr("قد يكون هذا المقطع فهرسًا", "Possible index or contents page"))
+                with st.expander(title):
+                    st.html(excerpt_html(item["text"]))
+            else:
+                st.html(excerpt_html(item["text"]))
             if item["kind"] == "video":
                 st.link_button(tr("مشاهدة الفيديو", "Watch video"), item["url"])
     if st.button(tr("مسح النتائج", "Clear results")):

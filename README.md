@@ -56,8 +56,8 @@ For a local preview put the same settings in .streamlit/secrets.toml and run
 
 - Set ENABLE_SEMANTIC = true only for archives built with
   sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2. The app downloads
-  the ONNX model and merges up to 30 vector and 30 keyword hits using reciprocal
-  rank fusion. Only eight distinct book excerpts are displayed. Partial or semantic
+  the ONNX model and merges up to 30 vector and 160 keyword hits using reciprocal
+  rank fusion. Only eight distinct book excerpts are displayed. Likely OCR errors and contents pages are deprioritized and collapsed. Display strips directional controls only. For incorrect wording, re-extract and verify the original pages before replacing the archive. Partial or semantic
   matches are marked. Ranking does not certify a religious conclusion. With keyword
   search alone, use Arabic keywords for Arabic books. If memory is tight, disable
   semantic search and reboot. An out-of-memory termination cannot be caught in Python.
