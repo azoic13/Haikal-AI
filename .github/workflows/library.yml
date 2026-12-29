@@ -1,13 +1,18 @@
-name: Check bilingual column layout
+name: Separate Arabic and English columns in 22 bilingual volumes
 on:
   push:
     branches: [shareea-library-build]
-    paths: [inspect_layout.py]
+    paths: ['bilingual.py']
 permissions:
   contents: read
 jobs:
-  sample:
+  pages:
     runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,9 +20,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pymupdf==1.26.6 && python inspect_layout.py
+      - name: Install OCR and verify the Arabic model
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+          pip install pymupdf==1.26.6
+          mkdir lang
+          cp "$(find /usr/share/tesseract-ocr -name eng.traineddata | head -1)" lang/
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ara.traineddata -o lang/ara.traineddata
+          echo 'ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896  lang/ara.traineddata' | sha256sum -c -
+      - name: Extract original page text or run OCR
+        run: TESSDATA_PREFIX="$PWD/lang" python bilingual.py ${{ matrix.book }}
       - uses: actions/upload-artifact@v4
         with:
-          name: samples
-          path: samples/
-          retention-days: 1
+          name: columns-${{ matrix.book }}
+          path: columns/
+          if-no-files-found: error
+          retention-days: 3
