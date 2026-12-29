@@ -61,12 +61,15 @@ For a local preview put the same settings in .streamlit/secrets.toml and run
   matches are marked. Ranking does not certify a religious conclusion. With keyword
   search alone, use Arabic keywords for Arabic books. If memory is tight, disable
   semantic search and reboot. An out-of-memory termination cannot be caught in Python.
-- Set YOUTUBE_API_KEY in Secrets to offer opt-in live search on the two configured
+- Select Books, YouTube, or Books + YouTube. Without an API key, submitting
+  shows two channel-specific YouTube links. Only opening a link sends the query
+  to that channel search. YouTube mode works independently of the book archive.
+- Set YOUTUBE_API_KEY in Secrets to add timestamped caption search on the two configured
   Al-Adawi channels. Queries are sent to YouTube only on opt-in. Up to three videos
   per channel are checked. Public captions may be unavailable. The app caches
   queries and clips in memory for up to an hour and limits uncached video searches
   to 45 per rolling day per process. Restarts reset this limit. Restrict the key to
-  YouTube Data API v3 and apply provider-side quotas. Leave the key unset for books only.
+  YouTube Data API v3 and apply provider-side quotas. Without the key, only the external links are used.
 - The hosted app displays evidence directly. It does not call Gemini or generate
   fatwas. Run local_app.py on your own computer for Ollama generation. Never deploy
   local_app.py as a public endpoint.

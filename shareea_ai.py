@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-from search import terms
+from search import terms, words
 import json
 import re
 import shutil
@@ -254,6 +254,20 @@ def _transcript_text(video_id: str) -> str:
     )
 
 
+def timed_excerpt(snippets, query):
+    """Pick an overlapping caption window and link to its actual start time."""
+    wanted = set(terms(query))
+    best, start, score = "", 0, 0
+    parts = [(int(max(0, x.start)), x.text.strip()) for x in snippets if x.text.strip()]
+    for i in range(0, len(parts), 6):
+        text = " ".join(t for _, t in parts[i:i+12])[:1200]
+        hits = len(wanted.intersection(words(text)))
+        if hits > score:
+            best, score = text, hits
+            start = next((t for t, line in parts[i:i+12] if wanted.intersection(words(line))), parts[i][0])
+    return best, start
+
+
 def _normalized_terms(text: str) -> set[str]:
     return set(terms(text))
 
@@ -322,6 +336,7 @@ def search_online_video_transcripts(
     query: str,
     api_key: str,
     max_per_channel: int = 10,
+    timestamped: bool = False,
 ) -> tuple[list[dict], list[str]]:
     if not query.strip():
         return [], []
@@ -359,14 +374,18 @@ def search_online_video_transcripts(
             ):
                 continue
             try:
-                transcript = _transcript_text(video_id)
+                start = 0
+                if timestamped:
+                    snippets = YouTubeTranscriptApi().fetch(video_id, languages=["ar","en"])
+                    excerpt, start = timed_excerpt(snippets, query)
+                else:
+                    excerpt = _transcript_excerpt(_transcript_text(video_id), query)
             except Exception as exc:
                 if len(errors) < 10:
                     errors.append(
                         f"Captions unavailable for {snippet.get('title', video_id)}: {exc}"
                     )
                 continue
-            excerpt = _transcript_excerpt(transcript, query)
             if not excerpt:
                 continue
             results.append(
@@ -375,7 +394,8 @@ def search_online_video_transcripts(
                     "title": str(snippet.get("title") or "Untitled video"),
                     "text": excerpt,
                     "distance": 1.0,
-                    "url": f"https://www.youtube.com/watch?v={video_id}",
+                    "url": f"https://www.youtube.com/watch?v={video_id}" + (f"&t={start}s" if start else ""),
+                    "start": start,
                     "channel": channel["name"],
                     "page": None,
                 }
