@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from search import terms
 import json
 import re
 import shutil
@@ -254,12 +255,7 @@ def _transcript_text(video_id: str) -> str:
 
 
 def _normalized_terms(text: str) -> set[str]:
-    text = re.sub(r"[\u064B-\u065F\u0670]", "", text.lower())
-    return {
-        term
-        for term in re.findall(r"[a-z0-9\u0600-\u06ff]+", text)
-        if len(term) > 1
-    }
+    return set(terms(text))
 
 
 def _transcript_excerpt(text: str, query: str, max_chars: int = 1400) -> str:
@@ -276,7 +272,7 @@ def _transcript_excerpt(text: str, query: str, max_chars: int = 1400) -> str:
         reverse=True,
     )
     best_chunk = ranked[0][1]
-    return best_chunk[:max_chars]
+    return best_chunk[:max_chars] if terms & _normalized_terms(best_chunk) else ""
 
 
 def _youtube_api_get(path: str, params: dict) -> dict:
@@ -454,6 +450,7 @@ def download_drive_archive(url: str, data_dir: Path) -> Path:
     archive_path = data_dir / f"knowledge_source_{file_id}.zip"
     if archive_path.is_file() and zipfile.is_zipfile(archive_path):
         return archive_path
+    archive_path.unlink(missing_ok=True)
     result = gdown.download(
         id=file_id,
         output=str(archive_path),
@@ -613,8 +610,12 @@ def load_public_chroma_collection(
     archive_path = download_drive_archive(file_id, data_dir)
     archive_key = archive_fingerprint(archive_path)
     extracted_dir = data_dir / "public_chroma_sources" / archive_key
-    if not list(extracted_dir.rglob("chroma.sqlite3")):
-        safe_extract_chroma_archive(archive_path, extracted_dir)
+    if not extracted_dir.exists():
+        staging = extracted_dir.with_name(archive_key + ".partial")
+        if staging.exists():
+            shutil.rmtree(staging)
+        safe_extract_chroma_archive(archive_path, staging)
+        staging.rename(extracted_dir)
 
     database_files = list(extracted_dir.rglob("chroma.sqlite3"))
     if len(database_files) != 1:

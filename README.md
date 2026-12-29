@@ -1,107 +1,83 @@
-# Sharee'a AI | شريعة AI
+# Sharee’a AI · شريعة
 
-A local, source-restricted assistant for the PDFs in `knowledge_source` and
-public captions from these two channels only:
+The public app searches a trusted Chroma archive and displays original quotations.
+It requires no AI subscription, visitor login or running home computer. The separate
+[local app](LOCAL.md) retains Ollama answers, PDF indexing and Drive import.
 
-- https://www.youtube.com/@mostafaaladwy
-- https://www.youtube.com/@fatawaaladwy
+## First deployment
 
-It does not search the web. Answers use a local Ollama model; questions and
-retrieved passages are not sent to a hosted language-model API. This is a
-research aid, not a substitute for a qualified scholar.
-
-## Run locally
-
-1. Install [Ollama](https://ollama.com/download) and start it.
-2. Check that the model is installed, and download it if needed:
-
-   ```sh
-   ollama list
-   ollama pull gemma4:12b
-   ollama pull bge-m3
-   ```
-
-   The app defaults to `gemma4:12b`. If you use another installed model, enter
-   its exact name from `ollama list` in the app's sidebar. `bge-m3` is the
-   separate multilingual embedding model used to search the local source index.
-3. Install Python dependencies and start the app:
-
-   ```sh
-   python -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   streamlit run app.py
-   ```
-
-   On Windows, activate the environment with `.venv\Scripts\activate`.
-4. In the sidebar, choose the source type. For local or PDF archives, select
-   **Index / refresh PDFs**. For an existing Chroma index ZIP, choose
-   **Google Drive Chroma index ZIP**; the app imports its stored text and
-   metadata, then re-embeds them with `bge-m3`. You do not need the original
-   PDFs if the archive contains document text. Vector-only archives cannot be
-   migrated and require the original PDFs.
-5. To enable live YouTube lookup, create a YouTube Data API key and set the
-   `YOUTUBE_API_KEY` environment variable. The app checks up to 10 matching
-   videos per allowed channel at question time and caches results in memory for
-   one hour. There is no transcript indexing step. Public transcript extraction
-   is best-effort; some videos have unavailable captions. Search is constrained
-   by the official API to the two configured channel IDs.
-
-Indexes and an optional Drive download are stored under `~/.shareea_ai/`, not
-in the repository. For a Google Drive ZIP, provide a read-only “Anyone with
-the link” URL. Choose **Google Drive PDFs ZIP** for an archive of PDFs or
-**Google Drive Chroma index ZIP** for a Chroma database archive. Chroma imports
-must contain `chroma.sqlite3` and stored document text; old vectors are
-re-embedded locally and are not reused.
-
-In local mode, Ollama runs both models, so the app has no API billing and does
-not send questions or passages to a hosted model. `bge-m3` is about 1.2 GB;
-initial model and PDF-index downloads can take time and disk space.
-
-## Public free-tier deployment
-
-The public mode uses Streamlit Community Cloud, the existing Chroma ZIP stored
-on Google Drive, and the Gemini Developer API free tier. It queries stored
-vectors directly; it does not migrate or re-index the archive on each run.
-Search queries use the same `paraphrase-multilingual-MiniLM-L12-v2` embedder
-used by the original index. YouTube candidate videos and captions are checked
-online per question (maximum 10 per channel); matching results are cached in
-memory for one hour.
-
-1. Make sure the Drive ZIP is available to the app with read-only
-   “Anyone with the link” access. The ZIP must contain a Chroma database,
-   the original `religious_knowledge` collection, and stored document text.
-2. Push this repository branch to GitHub. Create a
-   [Streamlit Community Cloud](https://share.streamlit.io/) app from the
-   repository, selecting `app.py` as the entry point and the branch containing
-   this implementation.
-3. Enable **YouTube Data API v3** in a Google Cloud project and create an API
-   key. Restrict the key to that API. The default quota allows 100 search calls
-   per day; each uncached question uses two searches (about 50 questions/day
-   shared by all users). Channel ID lookups use a separate low-cost endpoint
-   and are cached in memory.
-4. In the Streamlit app settings, add these secrets:
+1. Use your existing Google Drive ZIP containing one complete Chroma database
+   including chroma.sqlite3, its vector directories and stored document text.
+   The GitHub my_db directory alone is incomplete. Use only a trusted archive you
+   control. Anyone with a public Drive link could download the whole ZIP. Only
+   use this setup for material you have permission to distribute. Keep an original backup.
+2. Extract this code ZIP. Put its contents at the root of a new GitHub branch
+   named shareea-public-v2. Replace files with matching names. Leave your existing
+   books and data unchanged. Do not upload the database, your virtual environment
+   or real secrets. The source package also works in a clean repository.
+3. At https://share.streamlit.io/ create a public app from GitHub. Select
+   azoic13/Haikal-AI, branch shareea-public-v2, file app.py and Python 3.12.
+   In Advanced settings add the following Secrets, replacing the example ID.
+   Use the string between /d/ and /view in your Drive file link.
 
    ```toml
-   APP_MODE = "public"
-   GEMINI_API_KEY = "your-Gemini-API-key"
-   YOUTUBE_API_KEY = "your-YouTube-Data-API-key"
-   KNOWLEDGE_ZIP_FILE_ID = "the-file-id-from-your-Drive-link"
+   KNOWLEDGE_ZIP_FILE_ID = "replace_with_your_drive_file_id"
    KNOWLEDGE_COLLECTION = "religious_knowledge"
-   GEMINI_MODEL = "gemini-3.5-flash-lite"
+   ENABLE_SEMANTIC = false
    ```
 
-   Keep both API keys in Streamlit Secrets; never commit them to GitHub.
-5. Start the deployment and wait for its first load to download and extract
-   the Chroma ZIP. Later questions reuse the local extracted copy while that
-   app instance remains alive. Free hosts can restart or sleep, so a cold
-   start may repeat the download.
+4. Deploy. The first run downloads the ZIP, extracts it and builds an Arabic-aware
+   SQLite FTS5 index in batches. The host may repeat this after a restart.
+   Check the passage count and search for a phrase you know. Open the public
+   link in a signed-out browser and check the title, page and exact wording.
+   Check memory and load with five people before enabling additional features.
+5. For updates, upload a new archive with a new Drive ID, update Secrets including
+   any checksum and reboot. Cached archives are keyed by file ID.
 
-Public mode sends each question and retrieved source excerpts to Gemini. The
-free tier has quotas, may change, and Google's current terms say free-tier
-content may be used to improve its products. Public YouTube caption access is
-best-effort and may be restricted; the official captions-download API requires
-caption-edit permission. A per-session limit of 15 questions per hour helps
-protect the free API quota, but is not a robust abuse-prevention mechanism.
-Streamlit Community Cloud resources and availability are limited, so this is
-suitable for a small trial rather than guaranteed unlimited public use.
+## Check your actual ZIP first on Windows
+
+In PowerShell from the extracted project directory, with Python 3.12 installed,
+run the following. Change the path to your actual ZIP. Allow space for the expanded
+database and a temporary text index. No Ollama service or model download is required.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe check_archive.py "C:\Data\my_db.zip" --query "صلاة المسافر"
+```
+
+Copy the printed KNOWLEDGE_SHA256 line into Secrets to verify the download.
+The checker uses a temporary copy. It cannot verify your cloud RAM or Drive permissions.
+If the collection has a different name, pass --collection "your_name" and change Secrets.
+For a local preview put the same settings in .streamlit/secrets.toml and run
+`.\.venv\Scripts\python.exe -m streamlit run app.py`.
+
+## Optional features
+
+- Set ENABLE_SEMANTIC = true only for archives built with
+  sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2. The app downloads
+  the ONNX model and merges up to 30 vector and 30 keyword hits using reciprocal
+  rank fusion. Only eight distinct book excerpts are displayed. Partial or semantic
+  matches are marked. Ranking does not certify a religious conclusion. With keyword
+  search alone, use Arabic keywords for Arabic books. If memory is tight, disable
+  semantic search and reboot. An out-of-memory termination cannot be caught in Python.
+- Set YOUTUBE_API_KEY in Secrets to offer opt-in live search on the two configured
+  Al-Adawi channels. Queries are sent to YouTube only on opt-in. Up to three videos
+  per channel are checked. Public captions may be unavailable. The app caches
+  queries and clips in memory for up to an hour and limits uncached video searches
+  to 45 per rolling day per process. Restarts reset this limit. Restrict the key to
+  YouTube Data API v3 and apply provider-side quotas. Leave the key unset for books only.
+- The hosted app displays evidence directly. It does not call Gemini or generate
+  fatwas. Run local_app.py on your own computer for Ollama generation. Never deploy
+  local_app.py as a public endpoint.
+
+## Troubleshooting
+
+- Missing index or invalid ZIP — check for a real chroma.sqlite3, stored documents,
+  a fully synced export, Drive access, a matching collection and an expanded archive
+  under 3 GiB. A Git LFS pointer is not a PDF or database.
+- Slow start — check Drive download restrictions and Streamlit logs. A compressed
+  ZIP size does not predict runtime RAM. If keyword mode also exceeds memory,
+  export a smaller collection or deploy a text-only database separately.
+- Tests — run python -m unittest discover -s tests from this directory. Tests use
+  temporary data, local fixtures and mocks. They do not access live model services.

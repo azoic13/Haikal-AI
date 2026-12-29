@@ -1,0 +1,61 @@
+import os
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+import chromadb
+from streamlit.testing.v1 import AppTest
+from shareea_ai import _transcript_excerpt
+from search import combine, terms, passage, semantic
+
+
+class PublicTests(unittest.TestCase):
+    def test_normalization(self):
+        self.assertEqual(terms("إِفْـطَار، إِفْطَار"), ["افطار"])
+        self.assertEqual(terms("هل يجوز؟"), [])
+
+    def test_no_unrelated_captions(self):
+        self.assertEqual(_transcript_excerpt("أحكام الزكاة", "السفر"), "")
+
+    def test_fusion(self):
+        a = passage("صلاة المسافر", {}, "a")
+        b = passage("السفر", {}, "b")
+        c = passage("صَلَاة المسافر", {}, "c")
+        hits = combine("صلاة المسافر", [c, a], [b, a])
+        self.assertEqual([p["key"] for p in hits], ["a", "b"])
+        self.assertTrue(hits[-1]["related"])
+
+    def test_streamlit_archive(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            src = root / "src"
+            client = chromadb.PersistentClient(path=str(src))
+            col = client.create_collection("religious_knowledge", embedding_function=None)
+            col.add(ids=["1", "2"], documents=["صَلَاة المسافر", "كتاب الزكاة"],
+                    embeddings=[[1., 0.], [0., 1.]], metadatas=[{"source":"Book A","page":12},{"title":"B"}])
+            class Model:
+                def encode(self, text):
+                    return [1., 0.]
+            self.assertEqual(semantic(col, Model(), "travel")[0]["key"], "1")
+            with zipfile.ZipFile(root / "knowledge_source_example.zip", "w") as z:
+                for f in src.rglob("*"):
+                    if f.is_file():
+                        z.write(f, f.relative_to(src))
+            with patch("shareea_ai.DATA_DIR", root), patch.dict(os.environ, {
+                "KNOWLEDGE_ZIP_FILE_ID":"example", "ENABLE_SEMANTIC":"false",
+                "KNOWLEDGE_COLLECTION":"religious_knowledge", "YOUTUBE_API_KEY":"",
+                "KNOWLEDGE_SHA256":""}):
+                app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+                self.assertFalse(app.exception or app.error)
+                app.text_input[0].input("صلاة المسافر")
+                app.button[0].click().run()
+                self.assertFalse(app.exception)
+                shown = " ".join(t.value for t in app.text)
+                for value in ("[S1]", "12", "Book A", "صَلَاة المسافر"):
+                    self.assertIn(value, shown)
+                self.assertNotIn("الزكاة", shown)
+                app.text_input[0].input("الكواكب")
+                app.button[0].click().run()
+                self.assertTrue(app.info)
+                self.assertFalse(app.exception)
