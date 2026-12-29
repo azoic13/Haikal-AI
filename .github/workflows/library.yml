@@ -1,0 +1,21 @@
+name: Check PDF sources
+on:
+  push:
+    branches: [shareea-library-build]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify original scans are accessible before OCR
+        run: |
+          set -eu
+          source='knowledge_source/Fatawa Ibn Taymiyyah/ar_24_Fatawa_Ibn_Taymiyyah.pdf'
+          test "$(find knowledge_source -iname '*.pdf' | wc -l)" -eq 62
+          curl -fsSL --retry 2 "https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA/${source// /%20}" -o /tmp/volume24.pdf
+          echo '758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba  /tmp/volume24.pdf' | sha256sum -c -
