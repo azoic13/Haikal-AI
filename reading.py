@@ -46,10 +46,76 @@ def topic(text):
     return " ".join(match_key(t.removeprefix("ال") if len(t) > 4 else t) for t in tokens)
 
 
+def english_query(query):
+    return bool(re.search("[a-zA-Z]", query)) and not re.search("[ء-ي]", query)
+
+
+def english_topic(query):
+    query = query.lower().replace("’", "").replace("'", "")
+    tokens = words(query)
+    variants = {"traveling":"travelling", "traveler":"traveller", "travelers":"travellers",
+                "zakah":"zakat", "wudhu":"wudu", "wudoo":"wudu", "wuzu":"wudu",
+                "jummah":"jumuah", "jumah":"jumuah", "sadaqa":"sadaqah",
+                "tawba":"tawbah", "istikharaah":"istikhara", "istikharah":"istikhara",
+                "salah":"prayer", "salaah":"prayer", "ramadhan":"ramadan"}
+    key = " ".join(variants.get(t, t) for t in tokens)
+    return re.sub(r"^(?:what is |explain |tell me about |what does )", "", key)
+
+
 def matches(query):
-    # Do not drop extra conditions or negation from a question.
-    key = topic(query)
-    return [n for n in NOTES if key and any(topic(q) == key for q in [n["question"], *n["queries"]])]
+    # Match entire questions so that extra conditions cannot silently disappear.
+    english = english_query(query)
+    normalize = english_topic if english else topic
+    key = normalize(query)
+    found = []
+    for note in NOTES:
+        entry = note["en"] if english else note
+        if key and any(normalize(q) == key for q in [entry["question"], *entry["queries"]]):
+            found.append(note)
+    return found
+
+
+def english_title(name):
+    m = re.fullmatch(r"ar_(\d+)_Fatawa_Ibn_Taymiyyah", name)
+    return f"Ibn Taymiyyah · Collected Fatwas · Vol. {int(m[1])}" if m else name
+
+
+ENGLISH = {
+    "ablution": "washing for prayer", "ablutions": "washing for prayer",
+    "wudu": "washing for prayer", "ghusl": "full ritual wash",
+    "supplication": "asking God", "supplications": "requests to God",
+    "invocation": "calling on God", "obligatory": "required",
+    "permissible": "allowed", "impermissible": "not allowed",
+    "prohibited": "forbidden", "unlawful": "not allowed", "lawful": "allowed",
+    "supererogatory": "extra and voluntary", "voluntary": "optional",
+    "congregation": "group praying together", "congregational prayer": "praying together",
+    "prostration": "bowing down with the forehead on the ground",
+    "alms": "charity", "almsgiving": "giving to those in need",
+    "expiation": "making amends for a wrong", "atonement": "making amends",
+    "repentance": "turning away from a sin", "abstain": "hold back",
+    "verily": "truly", "indeed": "really", "whosoever": "whoever",
+    "thereafter": "after that", "therein": "in it", "thereof": "of it",
+    "hence": "so", "lest": "to avoid the risk that", "prior to": "before",
+    "in the event that": "if", "on account of": "because of",
+    "provided that": "only if", "with regard to": "about", "likewise": "in the same way",
+    "bestowed": "gave", "beseech": "ask earnestly", "narrated": "reported",
+    "narrator": "person who passed on the account", "decreed": "ordered or decided",
+}
+EN_RE = re.compile(r"\b(?:" + "|".join(map(re.escape, ENGLISH)) + r")\b", re.I)
+
+
+def english_annotations(text):
+    cursor, seen = 0, set()
+    for match in EN_RE.finditer(text):
+        key = match[0].lower()
+        if key not in seen:
+            yield text[cursor:match.start()], None
+            yield match[0], ENGLISH[key]
+            cursor = match.end()
+            seen.add(key)
+            if len(seen) == 4:
+                break
+    yield text[cursor:], None
 
 
 def detail(query, item, record):

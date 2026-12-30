@@ -13,9 +13,11 @@ from the [data release](https://github.com/azoic13/Haikal-AI/tree/3f701b25ae7070
 may be absent. Use the scan control for the corresponding PDF page. Printed
 numbers may differ. OCR is for finding passages and can misread words.
 
-Arabic titles are display labels. The Arabic question picker lists the explanations in plain_arabic.json.
+Arabic titles are display labels. The question picker lists Arabic and English explanations in plain_arabic.json.
+English searches also work with the Arabic interface. Open the Arabic source
+under each English explanation to check its wording.
 Each note covers a specific question. Broad searches can find several narrower questions.
-Unmatched searches use inline Arabic glosses in brackets and retain the OCR text.
+Unmatched searches use inline Arabic or English glosses in brackets and retain the OCR text.
 The app does not generate a ruling from an unreviewed page.
 These transcriptions are tied to a PDF digest and page. Check new notes against
 the scan and preserve conditions, disagreements and attribution. No video,

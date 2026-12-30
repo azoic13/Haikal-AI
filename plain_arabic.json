@@ -16,7 +16,21 @@
     ],
     "question": "هل يجب أن تقول نية الصيام بصوتك؟",
     "quote": "كل من علم أن غداً من رمضان، وهو يريد صومه، فقد نوى صومه، سواء تلفظ أو لم يتلفظ",
-    "explanation": "يقول ابن تيمية إنك إذا عرفت أن غدًا من رمضان وأردت أن تصومه، فهذه هي النية. لا تحتاج إلى أن تقولها بلسانك."
+    "explanation": "يقول ابن تيمية إنك إذا عرفت أن غدًا من رمضان وأردت أن تصومه، فهذه هي النية. لا تحتاج إلى أن تقولها بلسانك.",
+    "en": {
+      "question": "Do I have to say out loud that I intend to fast?",
+      "explanation": "Ibn Taymiyyah says no. If you know tomorrow is a day of Ramadan and you want to fast, you have already made that intention.",
+      "queries": [
+        "fasting",
+        "ramadan",
+        "fasting in ramadan",
+        "ramadan fasting",
+        "intention for fasting",
+        "fasting intention",
+        "niyyah",
+        "do i have to say my intention to fast"
+      ]
+    }
   },
   {
     "digest": "910480223c9ae0ebb6e1d57a8e181a0b7aed80098dd1f26599d4f85e0994f7b8",
@@ -31,7 +45,18 @@
     ],
     "question": "ماذا لو قلت بلسانك غير ما نويت؟",
     "quote": "ولو تكلم بلسانه بشيء وفي قلبه خلافه كانت العبرة بما في قلبه لا بلفظه",
-    "explanation": "بحسب المؤلف، إذا قلت شيئًا وأنت تقصد شيئًا آخر، فالمهم هو ما قصدته في قلبك."
+    "explanation": "بحسب المؤلف، إذا قلت شيئًا وأنت تقصد شيئًا آخر، فالمهم هو ما قصدته في قلبك.",
+    "en": {
+      "question": "What if I say something different from what I intend?",
+      "explanation": "Ibn Taymiyyah says that what you mean in your heart counts, even if you say something different.",
+      "queries": [
+        "intention",
+        "intentions",
+        "niyyah",
+        "intention for prayer",
+        "fasting intention"
+      ]
+    }
   },
   {
     "digest": "4589b10a4c7d5bcde18ee52c9a32b92d21298b12d63703c8930c6c3b429b5f35",
@@ -51,7 +76,20 @@
     ],
     "question": "إذا أفطر المسافر، فهل يصوم يومًا آخر؟",
     "quote": "فأما السفر الذي تقصر فيه الصلاة فإنه يجوز فيه الفطر مع القضاء",
-    "explanation": "يتحدث ابن تيمية عن السفر الذي يجوز فيه قصر الصلاة. يقول إن للمسافر أن يفطر في هذا السفر، وعليه أن يصوم بدل الأيام التي أفطرها."
+    "explanation": "يتحدث ابن تيمية عن السفر الذي يجوز فيه قصر الصلاة. يقول إن للمسافر أن يفطر في هذا السفر، وعليه أن يصوم بدل الأيام التي أفطرها.",
+    "en": {
+      "question": "If I break my fast while travelling, do I have to make up the day?",
+      "explanation": "Yes. Ibn Taymiyyah is talking about a journey on which you can shorten your prayers. He says you may break your fast on that journey and must fast later for each day you missed.",
+      "queries": [
+        "fasting",
+        "ramadan",
+        "fasting in ramadan",
+        "fasting while travelling",
+        "travelling in ramadan",
+        "fasting during travel",
+        "can i break my fast while travelling"
+      ]
+    }
   },
   {
     "digest": "4589b10a4c7d5bcde18ee52c9a32b92d21298b12d63703c8930c6c3b429b5f35",
@@ -69,7 +107,19 @@
     ],
     "question": "هل يمكن إعطاء الزكاة لأقارب في بلد بعيد؟",
     "quote": "إذا كانوا محتاجين مستحقين للزكاة، ولم تحصل لهم كفايتهم من جهة غيره، فإنه يعطيهم من الزكاة، ولو كانوا في بلد بعيد",
-    "explanation": "يقول ابن تيمية إن الشخص يستطيع أن يعطيهم من زكاته ولو كانوا بعيدين، إذا كانوا محتاجين، ويستحقون الزكاة، ولا يصلهم من غيره ما يكفيهم."
+    "explanation": "يقول ابن تيمية إن الشخص يستطيع أن يعطيهم من زكاته ولو كانوا بعيدين، إذا كانوا محتاجين، ويستحقون الزكاة، ولا يصلهم من غيره ما يكفيهم.",
+    "en": {
+      "question": "Can I give zakat to relatives who live far away?",
+      "explanation": "Ibn Taymiyyah says yes if they are in need, qualify for zakat, and do not already get enough help from others.",
+      "queries": [
+        "zakat",
+        "zakat on wealth",
+        "zakat to relatives",
+        "giving zakat to relatives",
+        "can i give zakat to my relatives",
+        "can i give zakat to relatives"
+      ]
+    }
   },
   {
     "digest": "4589b10a4c7d5bcde18ee52c9a32b92d21298b12d63703c8930c6c3b429b5f35",
@@ -84,7 +134,19 @@
     ],
     "question": "ما الطعام الذي يتحدث عنه المؤلف في زكاة الفطر؟",
     "quote": "أما إذا كان أهل البلد يقتاتون أحد هذه الأصناف جاز الإخراج من قوتهم، بلا ريب",
-    "explanation": "إذا كان أهل البلد يعتمدون في طعامهم على أحد الأصناف المذكورة في السؤال، مثل التمر أو الشعير، فيقول ابن تيمية إنهم يستطيعون إخراج زكاة الفطر منه. ثم يذكر خلافًا في أصناف أخرى."
+    "explanation": "إذا كان أهل البلد يعتمدون في طعامهم على أحد الأصناف المذكورة في السؤال، مثل التمر أو الشعير، فيقول ابن تيمية إنهم يستطيعون إخراج زكاة الفطر منه. ثم يذكر خلافًا في أصناف أخرى.",
+    "en": {
+      "question": "What food can people give for Zakat al-Fitr?",
+      "explanation": "Ibn Taymiyyah says people can give a food from the list in the question, such as dates or barley, if it is a main part of their local diet. He says scholars disagree about other foods.",
+      "queries": [
+        "zakat",
+        "zakat al fitr",
+        "zakat fitr",
+        "fitrana",
+        "fitr charity",
+        "food for zakat al fitr"
+      ]
+    }
   },
   {
     "digest": "4589b10a4c7d5bcde18ee52c9a32b92d21298b12d63703c8930c6c3b429b5f35",
@@ -98,7 +160,18 @@
     ],
     "question": "ماذا لو أعطى الشخص زيادة على زكاة الفطر؟",
     "quote": "نعم يجوز بلا كراهية عند أكثر العلماء، كالشافعي، وأحمد، وغيرهما، وإنما تنقل كراهيته عن مالك",
-    "explanation": "سأل شخص عن زيادة يعطيها تطوّعًا فوق ما عليه. ينقل ابن تيمية أن أكثر العلماء أجازوا هذه الزيادة، وأن مالكًا نُقل عنه أنه كرهها."
+    "explanation": "سأل شخص عن زيادة يعطيها تطوّعًا فوق ما عليه. ينقل ابن تيمية أن أكثر العلماء أجازوا هذه الزيادة، وأن مالكًا نُقل عنه أنه كرهها.",
+    "en": {
+      "question": "Can I give extra for Zakat al-Fitr?",
+      "explanation": "The person asking wanted to give more than the required amount as a voluntary gift. Ibn Taymiyyah says most scholars allowed this. He reports that Malik discouraged it.",
+      "queries": [
+        "zakat al fitr",
+        "zakat fitr",
+        "fitrana",
+        "extra zakat al fitr",
+        "how much zakat al fitr"
+      ]
+    }
   },
   {
     "digest": "aebd06cb555ec3e87db33704d56f957ccb9a695e6af102ebc36cf944a94e387d",
@@ -114,7 +187,19 @@
     ],
     "question": "ما الفرق بين الصدقة والهدية؟",
     "quote": "الصدقة ما يعطى لوجه الله عبادة محضة … وأما الهدية فيقصد بها إكرام شخص معين",
-    "explanation": "يشرح المؤلف الفرق من خلال سبب العطاء. في الصدقة يعطي الشخص ابتغاء مرضاة الله، وفي الهدية يريد أن يُكرم شخصًا بعينه."
+    "explanation": "يشرح المؤلف الفرق من خلال سبب العطاء. في الصدقة يعطي الشخص ابتغاء مرضاة الله، وفي الهدية يريد أن يُكرم شخصًا بعينه.",
+    "en": {
+      "question": "How is charity different from a gift?",
+      "explanation": "Ibn Taymiyyah explains the difference by asking why you give. You give charity to please God. You give a gift to honour a particular person.",
+      "queries": [
+        "charity",
+        "gifts",
+        "gift",
+        "sadaqah",
+        "charity and gifts",
+        "difference between charity and a gift"
+      ]
+    }
   },
   {
     "digest": "f2c2f60b3ef0717df9e04c4d32725d86d355a18c27248fbbec81c4f6f8ea20ad",
@@ -132,7 +217,21 @@
     ],
     "question": "متى أدعو في صلاة الاستخارة؟",
     "quote": "يجوز الدعاء في صلاة الاستخارة، وغيرها، قبل السلام وبعده، والدعاء قبل السلام أفضل",
-    "explanation": "يقول ابن تيمية إنك تستطيع أن تدعو قبل أن تسلّم أو بعد أن تسلّم. وهو يرى أن الدعاء قبل السلام أفضل."
+    "explanation": "يقول ابن تيمية إنك تستطيع أن تدعو قبل أن تسلّم أو بعد أن تسلّم. وهو يرى أن الدعاء قبل السلام أفضل.",
+    "en": {
+      "question": "When do I make the dua in the Istikhara prayer?",
+      "explanation": "Ibn Taymiyyah says you can ask God for guidance before or after the greeting that ends the prayer. He prefers doing it before the greeting.",
+      "queries": [
+        "istikhara",
+        "istikhara prayer",
+        "istikhara dua",
+        "dua for istikhara",
+        "when to make istikhara dua",
+        "when to make dua in istikhara",
+        "dua",
+        "salat al istikhara"
+      ]
+    }
   },
   {
     "digest": "f2c2f60b3ef0717df9e04c4d32725d86d355a18c27248fbbec81c4f6f8ea20ad",
@@ -149,7 +248,19 @@
     ],
     "question": "هل يمكن أن أصلّي الوتر ثلاث ركعات بتسليمة واحدة؟",
     "quote": "والذي عليه جماهير أهل العلم أن ذلك كله جائز، وأن الوتر بثلاث بسلام واحد جائز أيضًا، كما جاءت به السنة",
-    "explanation": "ينقل ابن تيمية أن أكثر العلماء يجيزون أن تصلّي ثلاث ركعات للوتر وتسلّم مرة واحدة في النهاية. ويذكر في الصفحة نفسها أن بعض الفقهاء خالفوا في بعض صور الوتر."
+    "explanation": "ينقل ابن تيمية أن أكثر العلماء يجيزون أن تصلّي ثلاث ركعات للوتر وتسلّم مرة واحدة في النهاية. ويذكر في الصفحة نفسها أن بعض الفقهاء خالفوا في بعض صور الوتر.",
+    "en": {
+      "question": "Can I pray three units of Witr and give the closing greeting only once?",
+      "explanation": "Ibn Taymiyyah says most scholars allow you to pray all three units and give the greeting once at the end. He also mentions that scholars disagree about some ways of praying Witr.",
+      "queries": [
+        "witr",
+        "witr prayer",
+        "how to pray witr",
+        "how many rakats in witr",
+        "three rakats of witr",
+        "3 rakats witr"
+      ]
+    }
   },
   {
     "digest": "f2c2f60b3ef0717df9e04c4d32725d86d355a18c27248fbbec81c4f6f8ea20ad",
@@ -165,7 +276,19 @@
     ],
     "question": "هل يرى ابن تيمية أن صلاة الجماعة واجبة؟",
     "quote": "والأدلة من الكتاب والسنة أنها واجبة على الأعيان، ومن قال إنها سنة مؤكدة … فإنه يذم من داوم على تركها",
-    "explanation": "يرى ابن تيمية أن صلاة الجماعة واجبة على كلّ شخص بعينه ممن يشملهم الحكم. ويذكر أن من العلماء من يراها سنّة مؤكّدة، وأنهم أيضًا يذمّون من يتركها باستمرار."
+    "explanation": "يرى ابن تيمية أن صلاة الجماعة واجبة على كلّ شخص بعينه ممن يشملهم الحكم. ويذكر أن من العلماء من يراها سنّة مؤكّدة، وأنهم أيضًا يذمّون من يتركها باستمرار.",
+    "en": {
+      "question": "Does Ibn Taymiyyah say praying in a group is required?",
+      "explanation": "Yes. He says each person covered by this duty must pray in a group. He also mentions scholars who strongly recommend it and still criticise people who regularly skip it.",
+      "queries": [
+        "congregational prayer",
+        "praying in congregation",
+        "prayer in congregation",
+        "group prayer",
+        "is congregational prayer obligatory",
+        "jamaah prayer"
+      ]
+    }
   },
   {
     "digest": "f2c2f60b3ef0717df9e04c4d32725d86d355a18c27248fbbec81c4f6f8ea20ad",
@@ -182,7 +305,20 @@
     ],
     "question": "ماذا أفعل إذا أقيمت الصلاة قبل أن أصلّي تحية المسجد أو سنّة الفجر؟",
     "quote": "فإذا أقيمت الصلاة فلا يشتغل بتحية المسجد ولا سنة الفجر … ولكن تنازعوا في سنة الفجر",
-    "explanation": "يقول ابن تيمية إنك إذا سمعت الإقامة تبدأ الفريضة ولا تنشغل بتحية المسجد أو سنّة الفجر. ويذكر أن العلماء اختلفوا بخصوص سنّة الفجر."
+    "explanation": "يقول ابن تيمية إنك إذا سمعت الإقامة تبدأ الفريضة ولا تنشغل بتحية المسجد أو سنّة الفجر. ويذكر أن العلماء اختلفوا بخصوص سنّة الفجر.",
+    "en": {
+      "question": "What if the call to start the group prayer comes before I pray the extra prayers?",
+      "explanation": "Ibn Taymiyyah says to join the required prayer. Do not stop to pray the two units for entering the mosque or the extra prayer before Fajr. He notes that scholars disagree about the extra Fajr prayer.",
+      "queries": [
+        "fajr",
+        "fajr prayer",
+        "sunnah of fajr",
+        "fajr sunnah",
+        "iqamah",
+        "greeting the mosque",
+        "congregational prayer"
+      ]
+    }
   },
   {
     "digest": "d565bfc05848cd13bbc198bb7a16e21049ea5971b0fa224cab1884479b44a973",
@@ -198,7 +334,19 @@
     ],
     "question": "هل أحتاج إلى وضوء جديد إذا نزعت الجبيرة؟",
     "quote": "هذا فيه نزاع، والأظهر أنه لا ينقض الوضوء، كما لا يعيد الغسل، لأن الجبيرة كالجزء من العضو",
-    "explanation": "يذكر ابن تيمية أن العلماء اختلفوا. والرأي الذي يرجّحه هو أن نزع الجبيرة بعد الوضوء لا يُلزمك بإعادة الوضوء."
+    "explanation": "يذكر ابن تيمية أن العلماء اختلفوا. والرأي الذي يرجّحه هو أن نزع الجبيرة بعد الوضوء لا يُلزمك بإعادة الوضوء.",
+    "en": {
+      "question": "Do I need to repeat wudu after removing a cast?",
+      "explanation": "Scholars disagree. Ibn Taymiyyah thinks that taking off the cast after washing for prayer does not mean you have to wash again.",
+      "queries": [
+        "wudu",
+        "ablution",
+        "what breaks wudu",
+        "cast",
+        "removing a cast",
+        "wudu and a cast"
+      ]
+    }
   },
   {
     "digest": "d565bfc05848cd13bbc198bb7a16e21049ea5971b0fa224cab1884479b44a973",
@@ -215,7 +363,20 @@
     ],
     "question": "هل يلزم وضوء آخر بعد الغسل؟",
     "quote": "الأفضل أن يتوضأ، ثم يغسل سائر بدنه، ولا يعيد الوضوء",
-    "explanation": "الطريقة التي يفضّلها ابن تيمية هي أن تتوضأ أولًا، ثم تغسل باقي جسمك. إذا فعلت ذلك فلا تحتاج إلى وضوء آخر. ويذكر تفاصيل أخرى لمن اغتسل من دون وضوء قبله."
+    "explanation": "الطريقة التي يفضّلها ابن تيمية هي أن تتوضأ أولًا، ثم تغسل باقي جسمك. إذا فعلت ذلك فلا تحتاج إلى وضوء آخر. ويذكر تفاصيل أخرى لمن اغتسل من دون وضوء قبله.",
+    "en": {
+      "question": "Do I need to repeat wudu after ghusl?",
+      "explanation": "Ibn Taymiyyah prefers that you do wudu first, then wash the rest of your body. If you follow that order, you do not need to repeat wudu. He discusses washing without wudu first separately.",
+      "queries": [
+        "wudu",
+        "ghusl",
+        "ablution",
+        "ghusl and wudu",
+        "wudu after ghusl",
+        "do i need wudu after ghusl",
+        "ritual bath"
+      ]
+    }
   },
   {
     "digest": "d565bfc05848cd13bbc198bb7a16e21049ea5971b0fa224cab1884479b44a973",
@@ -230,7 +391,19 @@
     ],
     "question": "أيّ جزء من الخف يُمسح؟",
     "quote": "بل إذا مسح ظهر القدم أجزأه، وكثير من العلماء لا يستحب مسح أسفله",
-    "explanation": "يقول المؤلف إن مسح الجزء العلوي من الخف يكفي. ويذكر أن كثيرًا من العلماء لا يرون أن مسح أسفله مستحبّ."
+    "explanation": "يقول المؤلف إن مسح الجزء العلوي من الخف يكفي. ويذكر أن كثيرًا من العلماء لا يرون أن مسح أسفله مستحبّ.",
+    "en": {
+      "question": "Which part of the khuff do I wipe?",
+      "explanation": "Ibn Taymiyyah says wiping the top of this footwear is enough. He says many scholars do not recommend wiping the sole.",
+      "queries": [
+        "wudu",
+        "ablution",
+        "wiping over footwear",
+        "wiping over khuffs",
+        "khuff",
+        "khuffs"
+      ]
+    }
   },
   {
     "digest": "d565bfc05848cd13bbc198bb7a16e21049ea5971b0fa224cab1884479b44a973",
@@ -244,7 +417,16 @@
     ],
     "question": "ما معنى كلمة التيمم؟",
     "quote": "والتيمم في اللغة هو القصد … وقد يراد بلفظ التيمم نفس مسح اليدين والوجه",
-    "explanation": "يوضح المؤلف أن التيمم في اللغة يعني أن تقصد شيئًا. وعندما يستعمل الفقهاء الكلمة فقد يقصدون بها مسح اليدين والوجه."
+    "explanation": "يوضح المؤلف أن التيمم في اللغة يعني أن تقصد شيئًا. وعندما يستعمل الفقهاء الكلمة فقد يقصدون بها مسح اليدين والوجه.",
+    "en": {
+      "question": "What does tayammum mean?",
+      "explanation": "Ibn Taymiyyah explains that the Arabic word means to aim for something. When scholars discuss purification, they may use it to mean wiping the hands and face.",
+      "queries": [
+        "tayammum",
+        "dry ablution",
+        "meaning of tayammum"
+      ]
+    }
   },
   {
     "digest": "af261c34a495738efa2c55f674d16bf61129436086b54297dac943148a755aec",
@@ -260,7 +442,20 @@
     ],
     "question": "هل يكفي أن أقول أستغفر الله وأنا مصرّ على الذنب؟",
     "quote": "فإن التوبة والإصرار ضدان، الإصرار يضاد التوبة، لكن لا يضاد الاستغفار بدون التوبة",
-    "explanation": "يفرّق ابن تيمية بين طلب المغفرة والتوبة. قد يطلب الإنسان المغفرة وهو مُصِرّ على الذنب، لكنّه لا يكون قد تاب ما دام مُصِرًّا عليه."
+    "explanation": "يفرّق ابن تيمية بين طلب المغفرة والتوبة. قد يطلب الإنسان المغفرة وهو مُصِرّ على الذنب، لكنّه لا يكون قد تاب ما دام مُصِرًّا عليه.",
+    "en": {
+      "question": "Is asking for forgiveness the same as repenting?",
+      "explanation": "Ibn Taymiyyah says you can ask God to forgive you while still insisting on continuing the sin. As long as you insist on continuing, you have not repented.",
+      "queries": [
+        "repentance",
+        "forgiveness",
+        "seeking forgiveness",
+        "tawbah",
+        "istighfar",
+        "repentance and forgiveness",
+        "how to repent"
+      ]
+    }
   },
   {
     "digest": "af261c34a495738efa2c55f674d16bf61129436086b54297dac943148a755aec",
@@ -275,7 +470,18 @@
     ],
     "question": "ماذا يعني أن يتصبّر الإنسان عند الفقر؟",
     "quote": "هو الذي يتكلف الصبر … بأن يصبر على حرارة الحاجة، لا يجزع مما ابتلي به من الفقر",
-    "explanation": "يصف المؤلف شخصًا يجد الفقر شديدًا عليه، لكنه يحاول أن يصبر ولا يستسلم للجزع. فالصبر هنا يتطلب منه جهدًا."
+    "explanation": "يصف المؤلف شخصًا يجد الفقر شديدًا عليه، لكنه يحاول أن يصبر ولا يستسلم للجزع. فالصبر هنا يتطلب منه جهدًا.",
+    "en": {
+      "question": "What does patience look like when someone is poor?",
+      "explanation": "Ibn Taymiyyah describes someone who feels the hardship of poverty and makes an effort to stay calm. Being patient can take real effort.",
+      "queries": [
+        "patience",
+        "sabr",
+        "poverty",
+        "patience in hardship",
+        "being patient"
+      ]
+    }
   },
   {
     "digest": "ce838181aa0ddae0f9871c3ef15e5254220fc93e9abf8d1c31f188448fbff8c8",
@@ -291,7 +497,18 @@
     ],
     "question": "كيف يمكن أن يخفي شخص الغيبة في كلام يبدو طيبًا؟",
     "quote": "وربما يقول دعونا منه، الله يغفر لنا وله، وإنما قصده استنقاصه وهضما لجانبه",
-    "explanation": "يعطي ابن تيمية مثالًا بشخص يدعو لغيره بالمغفرة أمام الناس، وهو يقصد أن يقلّل من شأنه عندهم. المقصود في المثال هو نيّته في الإساءة، لا مجرد الدعاء."
+    "explanation": "يعطي ابن تيمية مثالًا بشخص يدعو لغيره بالمغفرة أمام الناس، وهو يقصد أن يقلّل من شأنه عندهم. المقصود في المثال هو نيّته في الإساءة، لا مجرد الدعاء.",
+    "en": {
+      "question": "Can kind words hide backbiting?",
+      "explanation": "Ibn Taymiyyah describes someone who publicly asks God to forgive another person while trying to make others think less of them. The problem in this example is the intent to harm that person's reputation.",
+      "queries": [
+        "backbiting",
+        "gheebah",
+        "ghibah",
+        "envy",
+        "examples of backbiting"
+      ]
+    }
   },
   {
     "digest": "bacfe5b02d5dd7d06641c6fa1a60b2a4f77e737d763e35c9f756f3e9b4dc608e",
@@ -306,7 +523,20 @@
     ],
     "question": "ما العمل الذي ذُكر بعد الصلاة في وقتها؟",
     "quote": "قال «الصلاة في وقتها» قال ثم ماذا؟ قال «بر الوالدين»",
-    "explanation": "في الحديث الذي ينقله المؤلف عن سؤال ابن مسعود، ذُكرت الصلاة في وقتها أولًا، ثم الإحسان إلى الوالدين."
+    "explanation": "في الحديث الذي ينقله المؤلف عن سؤال ابن مسعود، ذُكرت الصلاة في وقتها أولًا، ثم الإحسان إلى الوالدين.",
+    "en": {
+      "question": "Which good deed comes after praying on time in this account?",
+      "explanation": "In the account Ibn Taymiyyah quotes, Ibn Masud asks which deed is best. The first answer is praying on time. The next is treating your parents well.",
+      "queries": [
+        "parents",
+        "kindness to parents",
+        "honouring parents",
+        "honoring parents",
+        "good deeds",
+        "best deeds",
+        "praying on time"
+      ]
+    }
   },
   {
     "digest": "758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba",
@@ -320,7 +550,19 @@
     ],
     "question": "هل يصلّي المسافر خلف المقيم والعكس؟",
     "quote": "وهذا مما يبين أن صلاة المسافر من جنس صلاة المقيم فإنه قد سلم جماهير العلماء أن يصلي هذا خلف هذا",
-    "explanation": "يذكر ابن تيمية أن جمهور العلماء يجيزون أن يصلّي المسافر خلف المقيم، وأن يصلّي المقيم خلف المسافر."
+    "explanation": "يذكر ابن تيمية أن جمهور العلماء يجيزون أن يصلّي المسافر خلف المقيم، وأن يصلّي المقيم خلف المسافر.",
+    "en": {
+      "question": "Can a traveller lead a resident in prayer, or the other way round?",
+      "explanation": "Ibn Taymiyyah says most scholars allow both. A traveller can pray behind a local resident, and a local resident can pray behind a traveller.",
+      "queries": [
+        "traveller prayer",
+        "prayer while travelling",
+        "travel prayer",
+        "traveller praying behind a resident",
+        "travellers prayer",
+        "praying while travelling"
+      ]
+    }
   },
   {
     "digest": "758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba",
@@ -336,7 +578,23 @@
     ],
     "question": "كم ركعة يصلّي المسافر بدل الأربع؟",
     "quote": "السنة أن يقصر المسافر الصلاة، فيصلي الرباعية ركعتين",
-    "explanation": "يقول ابن تيمية إنّ السنّة للمسافر أن يصلّي الصلاة التي فيها أربع ركعات ركعتين. ثم يذكر أن العلماء اختلفوا في حكم صلاتها أربعًا."
+    "explanation": "يقول ابن تيمية إنّ السنّة للمسافر أن يصلّي الصلاة التي فيها أربع ركعات ركعتين. ثم يذكر أن العلماء اختلفوا في حكم صلاتها أربعًا.",
+    "en": {
+      "question": "How many units does a traveller pray instead of four?",
+      "explanation": "Ibn Taymiyyah says the Prophet’s practice was to pray two units instead of four when travelling. He then mentions that scholars disagree about praying all four.",
+      "queries": [
+        "prayer while travelling",
+        "praying while travelling",
+        "travel prayer",
+        "traveller prayer",
+        "travellers prayer",
+        "shortening prayers",
+        "shortening prayer while travelling",
+        "qasr",
+        "qasr prayer",
+        "how many rakats when travelling"
+      ]
+    }
   },
   {
     "digest": "758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba",
@@ -350,7 +608,18 @@
     ],
     "question": "هل لكل سفر مسافة محدّدة في هذا القول؟",
     "quote": "وأما إذا قيل ليست محدودة بالمسافة بل الاعتبار بما هو سفر فمن سافر ما يسمى سفراً قصر وإلا فلا",
-    "explanation": "يعرض المؤلف قولًا لا يحدّد السفر بمسافة ثابتة. فعلى هذا القول، يقصر الشخص الصلاة إذا كان ما يفعله يُسمّى سفرًا، وإلا فلا يقصر."
+    "explanation": "يعرض المؤلف قولًا لا يحدّد السفر بمسافة ثابتة. فعلى هذا القول، يقصر الشخص الصلاة إذا كان ما يفعله يُسمّى سفرًا، وإلا فلا يقصر.",
+    "en": {
+      "question": "Does this view set a fixed distance for travel?",
+      "explanation": "No. Ibn Taymiyyah describes one view that depends on whether people call the trip a journey. Under this view, you shorten the prayer if the trip counts as travel. Otherwise, you do not.",
+      "queries": [
+        "travel distance",
+        "distance for qasr",
+        "distance for shortening prayers",
+        "how far to shorten prayers",
+        "qasr"
+      ]
+    }
   },
   {
     "digest": "758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba",
@@ -366,7 +635,18 @@
     ],
     "question": "متى كان الأذان يوم الجمعة في عهد النبي ﷺ؟",
     "quote": "فإن النبي صلى الله عليه وسلم كان لا يؤذن على عهده إلا إذا قعد على المنبر، ويؤذن بلال، ثم يخطب النبي صلى الله عليه وسلم الخطبتين",
-    "explanation": "يصف ابن تيمية ما كان يحدث يوم الجمعة. كان النبي ﷺ يجلس على المنبر، ثم يؤذّن بلال، ثم يلقي النبي ﷺ الخطبتين."
+    "explanation": "يصف ابن تيمية ما كان يحدث يوم الجمعة. كان النبي ﷺ يجلس على المنبر، ثم يؤذّن بلال، ثم يلقي النبي ﷺ الخطبتين.",
+    "en": {
+      "question": "When was the Friday call to prayer made in the Prophet’s time?",
+      "explanation": "Ibn Taymiyyah describes the order. The Prophet sat down on the pulpit. Bilal gave the call to prayer. Then the Prophet gave the two parts of the sermon.",
+      "queries": [
+        "friday prayer",
+        "friday prayers",
+        "jumuah",
+        "friday adhan",
+        "adhan on friday"
+      ]
+    }
   },
   {
     "digest": "758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba",
@@ -384,7 +664,20 @@
     "question": "ماذا لو جاء العيد يوم الجمعة؟",
     "quote": "إذا اجتمع يوم الجمعة ويوم العيد ففيها ثلاثة أقوال للفقهاء … والثالث أن من صلى العيد سقطت عنه الجمعة، لكن ينبغي للإمام أن يقيم الجمعة ليشهدها من أحب … وهذا القول هو الثابت عن رسول الله صلى الله عليه وسلم وأصحابه",
     "explanation": "يذكر المؤلف ثلاثة آراء. الأول أن الجمعة واجبة حتى على من صلّى العيد. والثاني أن أهل القرى خارج المدينة يمكنهم ترك الجمعة. والثالث أن من صلّى العيد لا تلزمه الجمعة، لكن الإمام يقيمها لمن يريد حضورها. ويختار المؤلف الرأي الثالث في الصفحة التالية.",
-    "pages": "٢١٢–٢١٣"
+    "pages": "٢١٢–٢١٣",
+    "en": {
+      "question": "What if Eid falls on a Friday?",
+      "explanation": "Ibn Taymiyyah gives three views. The first says people who prayed the Eid prayer still have to attend Friday prayer. The second excuses people from villages outside the town. The third excuses anyone who prayed the Eid prayer, but the imam still holds Friday prayer for those who want to attend. Ibn Taymiyyah favours this third view on the next page.",
+      "queries": [
+        "friday prayer",
+        "friday prayers",
+        "jumuah",
+        "eid",
+        "eid prayer",
+        "eid on friday",
+        "eid and friday prayer"
+      ]
+    }
   },
   {
     "digest": "758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba",
@@ -398,6 +691,17 @@
     ],
     "question": "هل اشتراط أربعين رجلًا للجمعة هو رأي ابن تيمية هنا؟",
     "quote": "أما إذا كان في القرية أقل من أربعين رجلاً، فإنهم يصلون ظهرًا عند أكثر العلماء … [من الحاشية] وأما اختياره المعروف عنه فهو انعقاد الجمعة بثلاثة",
-    "explanation": "هنا ينقل ابن تيمية رأي أكثر العلماء في قرية فيها أقل من أربعين رجلًا. وبحسب هذا الرأي يصلّون الظهر. لكن الحاشية تنبّه إلى أن المؤلف ينقل هذا الرأي، وأن اختياره المعروف هو أن الجمعة تصحّ بثلاثة، أحدهم يخطب والآخران يستمعان."
+    "explanation": "هنا ينقل ابن تيمية رأي أكثر العلماء في قرية فيها أقل من أربعين رجلًا. وبحسب هذا الرأي يصلّون الظهر. لكن الحاشية تنبّه إلى أن المؤلف ينقل هذا الرأي، وأن اختياره المعروف هو أن الجمعة تصحّ بثلاثة، أحدهم يخطب والآخران يستمعان.",
+    "en": {
+      "question": "Does Ibn Taymiyyah himself require 40 men for Friday prayer?",
+      "explanation": "He reports that most scholars say a village with fewer than 40 men should pray the regular noon prayer instead. The footnote explains that his own view allows three people for Friday prayer. One gives the sermon and two listen.",
+      "queries": [
+        "friday prayer",
+        "friday prayers",
+        "jumuah",
+        "how many people for friday prayer",
+        "friday prayer in a village"
+      ]
+    }
   }
 ]

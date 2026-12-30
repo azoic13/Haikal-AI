@@ -82,14 +82,16 @@ def excerpt_html(text):
             escape(reading_text(text)) + '</div>')
 
 
-def explained_html(text):
+def explained_html(text, english=False):
     chunks = []
-    for source, meaning in reading.annotated(reading_text(text)):
+    annotate = reading.english_annotations if english else reading.annotated
+    for source, meaning in annotate(reading_text(text)):
         word = escape(source)
         if meaning:
             word = f'<strong>{word}</strong> <mark>〔{escape(meaning)}〕</mark>'
         chunks.append(word)
-    return '<div class="excerpt" dir="rtl">' + "".join(chunks) + "</div>"
+    direction = "ltr" if english else "rtl"
+    return f'<div class="excerpt" dir="{direction}">' + "".join(chunks) + "</div>"
 
 
 def choose_topic():
@@ -221,9 +223,11 @@ def main():
             st.sidebar.caption(tr(f"المكتبة · {len(files)} ملف PDF", f"Library · {len(files)} PDFs"))
         hybrid = not files and config("ENABLE_SEMANTIC", "false").lower() == "true"
         st.sidebar.caption(tr("بحث هجين", "Hybrid search") if hybrid else tr("بحث بالكلمات", "Keyword search"))
-    if files and ar and not video:
-        st.selectbox("أسئلة لها شرح مبسّط", [n["question"] for n in reading.NOTES],
-                     index=None, placeholder="اختر سؤالًا ثم اضغط بحث، أو اكتب بحثك أدناه",
+    if files and not video:
+        st.selectbox(tr("أسئلة لها شرح مبسّط", "Questions with simple answers"),
+                     [(n if ar else n["en"])["question"] for n in reading.NOTES],
+                     index=None, placeholder=tr("اختر سؤالًا ثم اضغط بحث، أو اكتب بحثك أدناه",
+                                                "Choose a question and press Search, or type your own below"),
                      on_change=choose_topic, key="plain_choice")
     with st.form("search"):
         query = st.text_input(tr("ما الذي تبحث عنه؟", "What are you looking for?"),
@@ -245,7 +249,7 @@ def main():
                     warnings.append("semantic")
             books = combine(query, lexical(index, query), vector, limit=48 if files else 8) if use_books else []
             if files:
-                books = reading.prioritize(query, books, reading.reviewed_pages(query, index, files) if ar else [])
+                books = reading.prioritize(query, books, reading.reviewed_pages(query, index, files))
             clips = []
             if use_api:
                 try:
@@ -278,13 +282,15 @@ def main():
     if any(p.get("kind") == "book" for p in results):
         st.caption(tr("قد يخطئ التعرّف الآلي على النص. راجع الصفحة الأصلية قبل الاقتباس.",
                       "Text recognition may contain errors. Check the original page before quoting."))
-    if files and ar and any(p["kind"] == "book" for p in results):
+    english = not ar or reading.english_query(q)
+    if files and any(p["kind"] == "book" for p in results):
         if not any(reading.detail(q, p, page_library.book_for(p, files)) for p in results if p["kind"] == "book"):
-            st.caption("لا يوجد شرح مبسّط مطابق لهذا البحث حتى الآن. المقاطع التالية من نتائج البحث الآلي.")
+            st.caption("No reviewed answer matches this search yet. Here are the closest passages." if english else "لا يوجد شرح مبسّط مطابق لهذا البحث حتى الآن. المقاطع التالية من نتائج البحث الآلي.")
     for n, item in enumerate(results, 1):
         with st.container(border=True):
             page = item.get("page")
-            display = reading.arabic_title(item["title"]) if ar and item["kind"] == "book" else item["title"]
+            title_fn = reading.english_title if english else reading.arabic_title
+            display = title_fn(item["title"]) if item["kind"] == "book" else item["title"]
             label = f"[S{n}]  " + display
             if page is not None and page != "":
                 label += ("  ·  PDF " if files else tr("  ·  ص ", "  ·  p. ")) + str(page)
@@ -295,17 +301,24 @@ def main():
                 st.caption("YouTube · " + item["channel"])
             if files and item["kind"] == "book":
                 record = page_library.book_for(item, files)
-                note = reading.detail(q, item, record) if ar else None
+                note = reading.detail(q, item, record)
                 if note:
-                    st.markdown("**" + note["question"] + "**")
-                    st.caption("المعنى المبسّط لهذا المقطع")
-                    st.write(note["explanation"])
-                    with st.expander("اقرأ العبارة من الكتاب" + (" · " + note["pages"] if "pages" in note else "")):
+                    answer = note["en"] if english else note
+                    st.markdown("**" + answer["question"] + "**")
+                    st.caption("In simple English" if english else "المعنى المبسّط لهذا المقطع")
+                    st.write(answer["explanation"])
+                    source_label = "Read the original Arabic" if english else "اقرأ العبارة من الكتاب"
+                    if "pages" in note:
+                        source_label += " · " + (note["pages"].translate(str.maketrans("٠١٢٣٤٥٦٧٨٩","0123456789")) if english else note["pages"])
+                    with st.expander(source_label):
                         st.html(excerpt_html("«" + note["quote"] + "»"))
                 elif not item["key"].endswith(":text"):
                     excerpt = reading.snippet(q, item["text"])
                     if excerpt and not item["key"].endswith(":low"):
-                        if ar and reading.guide(excerpt):
+                        if english and reading.EN_RE.search(excerpt):
+                            st.caption("Words in brackets are reading aids. Check the scan for the exact wording.")
+                            st.html(explained_html(excerpt, english=True))
+                        elif ar and reading.guide(excerpt):
                             st.caption("المعاني بين 〔 〕 لتسهيل القراءة. النص آلي وقد يخطئ.")
                             st.html(explained_html(excerpt))
                         else:

@@ -41,3 +41,19 @@ class Reading(unittest.TestCase):
         self.assertNotIn(("يلزمه","يجب عليه"),parts)
         self.assertNotIn(("يجب عليه","عليه أن يفعل ذلك"),parts)
         self.assertIn(("لا يلزمه","ليس واجبًا عليه"),parts)
+
+    def test_english(self):
+        for n in r.NOTES:
+            q = n['en']['question']
+            self.assertEqual(r.detail(q, {'page':n['page']}, n), n)
+            self.assertFalse(r.detail(q, {'page':0}, n))
+            self.assertTrue(n['en']['explanation'])
+        for a,b in [('zakah al fitr','zakat al-fitr'),('prayer while traveling','prayer while travelling'),('wudhu','wudu')]:
+            self.assertTrue(r.matches(a))
+            self.assertEqual(r.matches(a),r.matches(b))
+        for query in ['fasting while sick','zakat al fitr in cash','wudu with a wound']:
+            self.assertFalse(r.matches(query))
+        text = 'Ablution was not obligatory. The unlawful act.'
+        pieces = list(r.english_annotations(text))
+        self.assertEqual(''.join(t for t,_ in pieces),text)
+        self.assertIn(('unlawful','not allowed'),pieces)
