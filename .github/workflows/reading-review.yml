@@ -1,0 +1,34 @@
+name: Check Arabic passages against page images
+on:
+  push:
+    branches: [shareea-library-build]
+    paths: ['.github/workflows/reading-review.yml']
+permissions:
+  contents: read
+jobs:
+  scans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: pip install pymupdf==1.26.6
+      - run: |
+          python - <<'PY'
+          import pymupdf as pdf, urllib.request as net, json, hashlib, pathlib
+          from urllib.parse import quote
+          files=json.load(net.urlopen('https://raw.githubusercontent.com/azoic13/Haikal-AI/3f701b25ae70702f7ccf8fc31b392688f6635a81/release/manifest.json'))['files']
+          pathlib.Path('review').mkdir()
+          for i, pages in {24:[68,70,71,85,209,215],22:[92,177,253,254,264,328],20:[176,218,227,299,347],17:[263],34:[37],27:[237],9:[319,575],30:[269],6:[313]}.items():
+              f=files[i]
+              data=net.urlopen('https://media.githubusercontent.com/media/azoic13/Haikal-AI/aac10ae90d29029cd1eb5b377d9301de24b576b1/'+quote(f['path'])).read()
+              assert hashlib.sha256(data).hexdigest()==f['digest']
+              with pdf.open(stream=data,filetype='pdf') as doc:
+                  for n in pages:
+                      page=doc[n-1]
+                      z=760/page.rect.width
+                      page.get_pixmap(matrix=pdf.Matrix(z,z),colorspace=pdf.csGRAY).save(f'review/{i}-{n}.png')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reading-review
+          path: review/
+          retention-days: 1
