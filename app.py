@@ -10,6 +10,8 @@ from threading import Lock
 
 import streamlit as st
 import originals
+import page_library
+import reading
 
 from search import reading_text, MiniLM, build_index, combine, lexical, semantic, terms
 from shareea_ai import (CHANNELS, DATA_DIR, archive_fingerprint, download_drive_archive,
@@ -81,33 +83,43 @@ def excerpt_html(text):
 
 
 @st.fragment
-def show_scan(key, candidate, ar):
+def show_scan(key, candidate, ar, record=None, initial=False):
     def tr(a, b):
         return a if ar else b
     label = (tr(f"عرض الأصل · صفحة محتملة {candidate}", f"View scan · possible page {candidate}")
              if candidate else tr("تصفح المجلد المصوّر", "Browse scanned volume"))
-    if not st.toggle(label, key="open_" + key):
+    if record:
+        label = tr(f"عرض الأصل · صفحة PDF {candidate}", f"View scan · PDF page {candidate}")
+    if not st.toggle(label, value=initial, key="open_" + key):
         return
-    page = st.number_input(tr("صفحة ملف PDF", "PDF page"), 1, 400, candidate or 1,
+    page = st.number_input(tr("صفحة ملف PDF", "PDF page"), 1, record["pages"] if record else 400, candidate or 1,
                            key="page_" + key)
     try:
         with st.spinner(tr("تحميل الصفحة…", "Loading page…")):
-            image = originals.page_image(originals.fetch_volume(), page)
+            source = page_library.original_file(DATA_DIR / "scans", record) if record else originals.fetch_volume()
+            image = originals.page_image(source, page)
         st.image(image, width="stretch")
     except Exception as exc:
         report("scan", exc)
         st.info(tr("تعذر عرض الصفحة. افتح ملف الكتاب أعلاه.", "Preview unavailable. Open the PDF link above."))
 
 
-def original_source(item, n, ar):
-    rel = originals.lookup(item["title"])
+def original_source(item, n, ar, files):
+    record = page_library.book_for(item, files)
+    rel = record["path"] if record else originals.lookup(item["title"])
     if not rel:
         return
-    if rel.startswith("knowledge_source/Tafsir Ibn Kathir/"):
+    if not record and rel.startswith("knowledge_source/Tafsir Ibn Kathir/"):
         label = "تفسير ابن كثير · قد تختلف الطبعة" if ar else "Tafsir PDF · edition may differ"
     else:
         label = "فتح الكتاب على GitHub" if ar else "Open book on GitHub"
+    if record:
+        # Open only one small scan by default. Large Tafsir PDFs stay opt-in.
+        initial = n == 1 and not rel.startswith("knowledge_source/Tafsir")
+        show_scan(f"{n}_{item['key']}", int(item["page"]), ar, record, initial)
     st.link_button(label, originals.github_link(rel))
+    if record:
+        return
     if rel == originals.lookup(originals.BOOK):
         key = hashlib.sha256(item["text"].encode()).hexdigest()[:20]
         show_scan(f"{n}_{key}", originals.suggest(item["text"]), ar)
@@ -119,6 +131,11 @@ def channel_links(query, ar):
     for index, (column, channel) in enumerate(zip(st.columns(2), CHANNELS)):
         url = channel["url"] + "/search?" + urlencode({"query": query})
         column.link_button(labels[index] if ar else channel["name"], url, width="stretch")
+
+
+@st.cache_resource(show_spinner=False)
+def rebuilt(revision):
+    return page_library.download_index(DATA_DIR, revision)
 
 
 def main():
@@ -155,22 +172,37 @@ def main():
         else:
             st.caption(tr("اكتب ما تبحث عنه ثم اختر إحدى القناتين. يُرسل البحث إلى YouTube عند فتح الرابط فقط.",
                           "Submit a query, then choose a channel. Your query goes to YouTube only when you open the link."))
+    files = None
     if use_books:
         file_id = config("KNOWLEDGE_ZIP_FILE_ID")
-        if not file_id:
-            st.info(tr("أضف معرّف ملف المكتبة إلى إعدادات التطبيق.", "Set KNOWLEDGE_ZIP_FILE_ID in Secrets."))
-            st.stop()
-        try:
-            with st.spinner(tr("جارٍ تجهيز المكتبة…", "Preparing the library…")):
-                collection, count, index = library(file_id, config("KNOWLEDGE_COLLECTION", "religious_knowledge"),
-                                                    config("KNOWLEDGE_SHA256"))
-        except Exception as exc:
-            report("library", exc)
-            st.error(tr("تعذر فتح المكتبة. تحقّق من ملف الفهرس وإعداداته.",
-                        "Library unavailable. Check the archive, collection name and app logs."))
-            st.stop()
-        st.sidebar.metric(tr("عدد المقاطع", "Indexed passages"), f"{count:,}")
-        hybrid = config("ENABLE_SEMANTIC", "false").lower() == "true"
+        revision = page_library.DATA_REVISION
+        if config("LIBRARY_MODE", "pages") == "legacy":
+            revision = ""
+        if revision:
+            try:
+                with st.spinner(tr("جارٍ تجهيز فهرس الصفحات…", "Preparing the PDF page index…")):
+                    files, count, index = rebuilt(revision)
+            except Exception as exc:
+                report("page index", exc)
+                st.warning(tr("تعذر تحميل فهرس الصفحات. محاولة فتح النسخة السابقة.",
+                              "Page index unavailable. Trying the previous archive."))
+        if not files:
+            if not file_id:
+                st.info(tr("تعذر فتح المكتبة. لا يزال بحث YouTube متاحًا.", "Book library unavailable. YouTube search remains available."))
+                st.stop()
+            try:
+                with st.spinner(tr("جارٍ تجهيز المكتبة…", "Preparing the library…")):
+                    collection, count, index = library(file_id, config("KNOWLEDGE_COLLECTION", "religious_knowledge"),
+                                                        config("KNOWLEDGE_SHA256"))
+            except Exception as exc:
+                report("library", exc)
+                st.error(tr("تعذر فتح المكتبة. تحقّق من ملف الفهرس وإعداداته.", "Check the archive, collection name and logs."))
+                st.stop()
+        metric = tr("الصفحات المفهرسة", "Indexed pages") if files else tr("عدد المقاطع", "Indexed passages")
+        st.sidebar.metric(metric, f"{count:,}")
+        if files:
+            st.sidebar.caption(tr(f"المكتبة · {len(files)} ملف PDF", f"Library · {len(files)} PDFs"))
+        hybrid = not files and config("ENABLE_SEMANTIC", "false").lower() == "true"
         st.sidebar.caption(tr("بحث هجين", "Hybrid search") if hybrid else tr("بحث بالكلمات", "Keyword search"))
     with st.form("search"):
         query = st.text_input(tr("ما الذي تبحث عنه؟", "What are you looking for?"),
@@ -190,7 +222,9 @@ def main():
                 except Exception as exc:
                     report("semantic", exc)
                     warnings.append("semantic")
-            books = combine(query, lexical(index, query), vector) if use_books else []
+            books = combine(query, lexical(index, query), vector, limit=48 if files else 8) if use_books else []
+            if files:
+                books = reading.prioritize(query, books, reading.reviewed_pages(query, index, files) if ar else [])
             clips = []
             if use_api:
                 try:
@@ -226,24 +260,50 @@ def main():
     for n, item in enumerate(results, 1):
         with st.container(border=True):
             page = item.get("page")
-            label = f"[S{n}]  " + item["title"]
+            display = reading.arabic_title(item["title"]) if ar and item["kind"] == "book" else item["title"]
+            label = f"[S{n}]  " + display
             if page is not None and page != "":
-                label += tr("  ·  ص ", "  ·  p. ") + str(page)
-            st.text("\u2066" + label.replace(item["title"], "\u2068" + reading_text(item["title"]) + "\u2069", 1) + "\u2069")
+                label += ("  ·  PDF " if files else tr("  ·  ص ", "  ·  p. ")) + str(page)
+            st.text("\u2066" + label.replace(display, "\u2068" + reading_text(display) + "\u2069", 1) + "\u2069")
             if item.get("related"):
                 st.caption(tr("تطابق جزئي أو دلالي فقط", "Partial or semantic match only"))
             if item["kind"] == "video":
                 st.caption("YouTube · " + item["channel"])
+            if files and item["kind"] == "book":
+                record = page_library.book_for(item, files)
+                note = reading.note(q, item, record) if ar else None
+                if note:
+                    quote, explanation = note
+                    st.markdown("**المعنى المبسّط لهذا المقطع**")
+                    st.write(explanation)
+                    st.caption("من صورة الصفحة")
+                    st.html(excerpt_html("«" + quote + "»"))
+                elif not item["key"].endswith(":text"):
+                    excerpt = reading.snippet(q, item["text"])
+                    if excerpt and not item["key"].endswith(":low"):
+                        st.caption(tr("موضع البحث · قراءة آلية قد تخطئ", "Search excerpt · OCR may contain errors"))
+                        st.html(excerpt_html(excerpt))
+                        if ar:
+                            hints = reading.guide(excerpt)
+                            if hints:
+                                st.markdown("**لتسهيل القراءة**")
+                                for phrase, hint in hints:
+                                    st.write(f"«{phrase}» — {hint}")
+                    else:
+                        st.caption(tr("النص غير واضح بما يكفي. افتح صورة الصفحة للقراءة.", "Check the scan for reliable wording."))
+                original_source(item, n, ar, files)
             flag = item.get("flag")
+            if files and item["kind"] == "book" and not item["key"].endswith(":text"):
+                flag = "ocr"
             if flag:
-                title = (tr("نص قد يحتوي على أخطاء في القراءة الآلية", "Possible OCR errors")
+                title = (tr("نص آلي للبحث فقط · قد يحتوي على أخطاء", "OCR search text · may contain errors")
                          if flag == "ocr" else tr("قد يكون هذا المقطع فهرسًا", "Possible index or contents page"))
                 with st.expander(title):
                     st.html(excerpt_html(item["text"]))
             else:
                 st.html(excerpt_html(item["text"]))
-            if item["kind"] == "book":
-                original_source(item, n, ar)
+            if not files and item["kind"] == "book":
+                original_source(item, n, ar, files)
             if item["kind"] == "video":
                 minute, second = divmod(item.get("start", 0), 60)
                 st.link_button(tr("مشاهدة المقطع", "Watch video") + f" · {minute}:{second:02}", item["url"])

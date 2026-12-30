@@ -1,10 +1,29 @@
 # Sharee’a AI · شريعة
 
-The public app searches a trusted Chroma archive and displays original quotations.
+The public app searches a pinned SQLite page index for 62 PDFs from knowledge_source.
 It requires no AI subscription, visitor login or running home computer. The separate
 [local app](LOCAL.md) retains Ollama answers, PDF indexing and Drive import.
 
-## First deployment
+## Public deployment
+
+Deploy app.py on Streamlit from shareea-public-v2. No secret is required for
+books or channel links. The first run checks and caches the compressed index
+from the [data release](https://github.com/azoic13/Haikal-AI/tree/3f701b25ae70702f7ccf8fc31b392688f6635a81/release).
+42,265 of 42,437 PDF pages are searchable. Short or very low confidence pages
+may be absent. Use the scan control for the corresponding PDF page. Printed
+numbers may differ. OCR is for finding passages and can misread words.
+
+Arabic titles are display labels. Reading hints explain phrases in the visible
+excerpt. Only three passages in volume 24 have separate plain Arabic notes.
+These transcriptions are tied to a PDF digest and page. Check new notes against
+the scan and preserve conditions, disagreements and attribution. No video,
+external model or online search supplies content to book notes.
+
+## Optional legacy archive deployment
+
+Set LIBRARY_MODE = "legacy" to force the previous Chroma mode. A configured
+archive also provides fallback if the page index cannot load.
+
 
 1. Use your existing Google Drive ZIP containing one complete Chroma database
    including chroma.sqlite3, its vector directories and stored document text.
@@ -85,7 +104,7 @@ For a local preview put the same settings in .streamlit/secrets.toml and run
 - Tests — run python -m unittest discover -s tests from this directory. Tests use
   temporary data, local fixtures and mocks. They do not access live model services.
 
-## Checking an excerpt against the scan
+## Legacy archive scan estimates
 
 Recognized PDF names link to the source folder's corresponding GitHub file.
 The Arabic Ibn Kathir collection link may represent another edition.
@@ -95,7 +114,7 @@ on the server. This preview sends no search text to GitHub.
 
 The proposed page is an estimate based on overlap of Arabic word pairs.
 Adjacent pages can both match a chunk. Verify the scan before quoting.
-The search database has not been rewritten. The file vol24.pairs contains
+The legacy archive is unchanged. The file vol24.pairs contains
 compact word-pair fingerprints, one line per page. To regenerate offline,
 install PyMuPDF and Tesseract 5 with tessdata_best Arabic data, then run
 python build_page_pairs.py PATH_TO_VOLUME_24 PATH_TO_TESSDATA.

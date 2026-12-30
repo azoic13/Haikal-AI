@@ -65,7 +65,7 @@ class PublicTests(unittest.TestCase):
                     if f.is_file():
                         z.write(f, f.relative_to(src))
             with patch("shareea_ai.DATA_DIR", root), patch.dict(os.environ, {
-                "KNOWLEDGE_ZIP_FILE_ID":"example", "ENABLE_SEMANTIC":"false",
+                "LIBRARY_MODE":"legacy", "KNOWLEDGE_ZIP_FILE_ID":"example", "ENABLE_SEMANTIC":"false",
                 "KNOWLEDGE_COLLECTION":"religious_knowledge", "YOUTUBE_API_KEY":"",
                 "KNOWLEDGE_SHA256":""}):
                 app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()

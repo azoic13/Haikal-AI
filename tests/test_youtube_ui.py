@@ -7,7 +7,7 @@ from streamlit.testing.v1 import AppTest
 
 class YouTubeTests(unittest.TestCase):
     def test_channel_search_without_key_or_database(self):
-        with patch.dict(os.environ, {"YOUTUBE_API_KEY":"", "KNOWLEDGE_ZIP_FILE_ID":""}), patch("shareea_ai.search_online_video_transcripts") as call:
+        with patch.dict(os.environ, {"LIBRARY_MODE":"legacy", "YOUTUBE_API_KEY":"", "KNOWLEDGE_ZIP_FILE_ID":""}), patch("shareea_ai.search_online_video_transcripts") as call:
             app = AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=20).run()
             app.main.radio[0].set_value("YouTube").run()
             query = "صلاة المسافر & السفر"
