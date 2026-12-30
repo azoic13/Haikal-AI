@@ -1,0 +1,636 @@
+{
+  "files": [
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_01_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 460,
+      "digest": "0ba7f7c2f071aaf2e9bb753242335f6ef1a4f105cf5b93fa8c636d13702a77fc",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 6,
+      "review": 57,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_02_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 524,
+      "digest": "1748ec0afc3706e9ab5816607288007e4c40ed649873e768c492e82bde57585b",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 1,
+      "review": 35,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_03_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 490,
+      "digest": "5d7ed1e5f9c1aa765bd99fe32fd9165fb82f947d0967b162fefcc9524f0e2062",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 61,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_04_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 580,
+      "digest": "42fad7202701b284df633630629d19df065b46062bba2bb35260c189ea4c5324",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 1,
+      "review": 35,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_05_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 608,
+      "digest": "3d725428c0904d616a31c724c4eed37b14348ba773fad7dfe3facdbcaf3ab02e",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 38,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_06_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 633,
+      "digest": "20cd93142039cf3e97d3ed94f803053fd65f18d11301c3db536befb34a3ae994",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 36,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_07_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 712,
+      "digest": "8608545408bca0972d04f8bbb2beeee4512e0c6dccceaf2dc7adf572acf1eeab",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 7,
+      "review": 106,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_08_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 574,
+      "digest": "352667c976b02de4f5f2ca70eceb9001c87aa77e2b08b2e57a21693318c9b564",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 75,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_09_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 336,
+      "digest": "c1986d0914b623569202f77b20261ed60a89749f815705e9723f13a3b6a00860",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 20,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_10_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 792,
+      "digest": "af261c34a495738efa2c55f674d16bf61129436086b54297dac943148a755aec",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 93,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_11_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 728,
+      "digest": "043f330ea7c5f1c466cd929ad20d2bcc9bc41706d5428b1792cd6aa467ce1ca9",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 111,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_12_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 624,
+      "digest": "f0c5f109b773331e220f216887e6e8ded6e53d8b880771462385c700f4e2c355",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 42,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_13_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 448,
+      "digest": "07d30987d9a55755956df5508cdf1c34a61527a8d9ea7745fec7386a509cbbfa",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 55,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_14_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 521,
+      "digest": "1d8e9bcd1e7c9606d2b8e58cedd19d67df00ddeb34aab2952770d4c4aaf5fbfc",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 0,
+      "review": 79,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_15_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 472,
+      "digest": "de99cae11c8fc75fcfaf1e46f69bd936d6a539b89d71a669a0f600638dea754e",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 90,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_16_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 624,
+      "digest": "57cce1ac4acda268f17d5bd8e977a793e6823519312f351dde9d2ee487803db2",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 102,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_17_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 552,
+      "digest": "648e1f5a9e3f7196ab6f808dc12ba99b7657fab80d0f1b5d74a1f368e8fc3f9e",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 51,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_18_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 408,
+      "digest": "910480223c9ae0ebb6e1d57a8e181a0b7aed80098dd1f26599d4f85e0994f7b8",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 5,
+      "review": 29,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_19_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 328,
+      "digest": "418fba3c5cc153afc57957dadc722d68c22aa8d7951893b794e3c312d77a8f67",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 1,
+      "review": 51,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_20_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 616,
+      "digest": "accc382acc1a4572fb2c7ba6f96430c3418aec8566d1f24803b008981aa3608a",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 36,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_21_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 672,
+      "digest": "d565bfc05848cd13bbc198bb7a16e21049ea5971b0fa224cab1884479b44a973",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 9,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_22_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 659,
+      "digest": "cb94bde79cf1bff0bc33824462dfd567369ca2581abae87b5db7e1a623fa6396",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 26,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_23_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 436,
+      "digest": "f2c2f60b3ef0717df9e04c4d32725d86d355a18c27248fbbec81c4f6f8ea20ad",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 12,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_24_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 400,
+      "digest": "758beb71eef4560b10b4dfef6e4bc29bf071efaaab9349f7d4c4bbd8c3d413ba",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 16,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_25_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 352,
+      "digest": "4589b10a4c7d5bcde18ee52c9a32b92d21298b12d63703c8930c6c3b429b5f35",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 10,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_26_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 328,
+      "digest": "23c8b9700306bba4ab3fd1a0259dcc8efd397d5fbb62e4485077d319b5620321",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 7,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_27_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 528,
+      "digest": "919d9ca70b7184c032ad81568441d5be3f986dc64c4beeab9f23c6edd01cbbf4",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 53,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_28_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 696,
+      "digest": "ce838181aa0ddae0f9871c3ef15e5254220fc93e9abf8d1c31f188448fbff8c8",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 71,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_29_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 592,
+      "digest": "12e6a5273088216c5ce9780ee388d71765523ec68861a5d509583f34de88faf1",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 15,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_30_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 464,
+      "digest": "20bf20feb0f408a5011437b02d38385111350e6d3511c2891d892aa7da6b1d93",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 9,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_31_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 416,
+      "digest": "aebd06cb555ec3e87db33704d56f957ccb9a695e6af102ebc36cf944a94e387d",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 7,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_32_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 400,
+      "digest": "adea45e9bc009e2dfaf19b6aadd3ccb4da4d43e9ed73fcc88348bf314e7d2bee",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 9,
+      "review": 8,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_33_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 264,
+      "digest": "1bae667bd9c49985dcab78ac077dae2006a108d90b7230269b4b85d8151fa4a0",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 3,
+      "review": 11,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_34_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 272,
+      "digest": "f77c21533a61495b395ab0dfd5ef14907cd8d3dd425f441c23c9c22c1a7fece6",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 2,
+      "review": 10,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_35_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 480,
+      "digest": "bacfe5b02d5dd7d06641c6fa1a60b2a4f77e737d763e35c9f756f3e9b4dc608e",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 6,
+      "review": 40,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_36_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 479,
+      "digest": "77672440b67df4d7b9cc54df78af53869f10c1784209142e070eb9b7b4cf7f5b",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 18,
+      "review": 96,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Fatawa Ibn Taymiyyah/ar_37_Fatawa_Ibn_Taymiyyah.pdf",
+      "pages": 515,
+      "digest": "37882de420ac981d59ed0f4841983c2327808d141a4716943af7210a68556b76",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 7,
+      "review": 30,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Jami At-Tirmidhi/Hadith collections - Jami\u2019 At-Tirmidhi vol. 1 - ahadith 1-543.pdf",
+      "pages": 539,
+      "digest": "3ffdb5746fc62df9c48b930f001fad19d2c5248608e90ef73a2b3991a3150bed",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 50,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Jami At-Tirmidhi/Hadith collections - Jami\u2019 At-Tirmidhi vol. 2 - ahadith 544-1204.pdf",
+      "pages": 576,
+      "digest": "69b8f5c616ac98d7a2372e8059be500051b0586f55483e250de1a0b49d6a9755",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 38,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Jami At-Tirmidhi/Hadith collections - Jami\u2019 At-Tirmidhi vol. 3 - ahadith 1205-1896.pdf",
+      "pages": 571,
+      "digest": "c2db00e9c43cbb904fe38833fc2d64995ea37ecfbf058231db6de9a815f577b8",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 41,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Jami At-Tirmidhi/Hadith collections - Jami\u2019 At-Tirmidhi vol. 4 - ahadith 1897-2605.pdf",
+      "pages": 580,
+      "digest": "68ab614163396585f249fad394ebf5b47b3aed5999935cad840c4efce72216cc",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 55,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Jami At-Tirmidhi/Hadith collections - Jami\u2019 At-Tirmidhi vol. 5 - ahadith 2606-3290.pdf",
+      "pages": 589,
+      "digest": "7b847ff2e4c159b7287f7aaae8f4e59347bed34530e0d533278f618987837058",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 36,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Jami At-Tirmidhi/Hadith collections - Jami\u2019 At-Tirmidhi vol. 6 - ahadith 3291-3956.pdf",
+      "pages": 652,
+      "digest": "72b946c19f8ec0038052fe98b63d4903744653bda74c506378589ede08362486",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 1,
+      "review": 63,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Kitab Al Iman Ibn Taymiyyah/Kitab Al-Iman Ibn Taymeyyah.pdf",
+      "pages": 494,
+      "digest": "8ad64c8154835a209ae0433ffc43c8b15e3b6b45fb4b7470ce96265cca5d9872",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 4,
+      "review": 478,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 1 - 1-875 English Arabic.pdf",
+      "pages": 479,
+      "digest": "1c5746c2b0f8bfd0ca7a9d4eb0c2d932d3e11ecbb62effa0e8d79161ad5d2d60",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 21,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 2 - 876-1772 English Arabic.pdf",
+      "pages": 466,
+      "digest": "ee3f97887a2cf91b6b2b8d7de94122c09216616e870fe59c4110a0e0f96e7db6",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 2,
+      "review": 19,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 3 - 1773-2737 English Arabic.pdf",
+      "pages": 540,
+      "digest": "fc12a6c487c6c0efe914a29fc7e616a24ea4d96f9af4619cf894d2bb4ac8697d",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 13,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 4 - 2738-3648 English Arabic.pdf",
+      "pages": 506,
+      "digest": "dff584c083d16117c28d690c9150dca96628cadd0ec5c4650716baa59f68acbe",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 25,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 5 - 3649-4473 English Arabic.pdf",
+      "pages": 456,
+      "digest": "f584d287e9d6e571c6dd43dae424fc45bfe2443e5d03929ba39c89d660566b2a",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 1,
+      "review": 15,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 6 - 4474-5062.pdf",
+      "pages": 460,
+      "digest": "e9ef23e65186b2529bd1044cb55a65d28446d72fefcc047157ba229ca9ee4a87",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 70,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 7 - 5063-5969 English Arabic.pdf",
+      "pages": 447,
+      "digest": "779db124b47c29ddc58113ade45a35561af95675cde8dbbb0f16eb7172643b3e",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 1,
+      "review": 12,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 8 - 5970-6860 English Arabic.pdf",
+      "pages": 448,
+      "digest": "e78c49fed075f2f033df367710d0bb4a262b708826878ff7d7c2994069e3a75a",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 11,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Al-Bukhari/Sahih al-Bukhari Vol. 9 - 6861-7563 English Arabic.pdf",
+      "pages": 480,
+      "digest": "394734aa23b5f90ea68ca6302d8d094238ba2e72c85543c5a39a457045da55ed",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 57,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Muslim/Sahih Muslim Vol. 1 - 1-1160 English Arabic.pdf",
+      "pages": 624,
+      "digest": "29e9dec4eb2315807df9820ca3f161a4346fe5b9815bae14f47618365cd8b38f",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 80,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Muslim/Sahih Muslim Vol. 2 - 1161-2262 English Arabic.pdf",
+      "pages": 509,
+      "digest": "5be0971760f56ab9db2c33ed05fd51cb67020db995e942a5448494a7fd6c6133",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 88,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Muslim/Sahih Muslim Vol. 3 - 2263-3397 English Arabic.pdf",
+      "pages": 542,
+      "digest": "9da64457124da4bde80a3b2ec2116a8e5320a1bc5963b4bf2622a123ad119cb6",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 36,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Muslim/Sahih Muslim Vol. 4 - 3398-4518English Arabic.pdf",
+      "pages": 512,
+      "digest": "60d68a0dd0d99841c6dd3b3d99f521b93bbc8ea948165cbaa471798f4f89bb36",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 57,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Muslim/Sahih Muslim Vol. 5 - 4519-5645 English Arabic.pdf",
+      "pages": 520,
+      "digest": "a1d94a1fdc0d80bd2365b059bffb4baf0c4357e59b26e1a56c456ed67d8feb08",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 65,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Muslim/Sahih Muslim Vol. 6 - 5646-6722 English Arabic.pdf",
+      "pages": 503,
+      "digest": "8543b894effc4bcb29f1fa2634257cd5c9daaa81af9d41e5d59253e89f94104f",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 52,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Sahih Muslim/Sahih Muslim Vol. 7 - 6723-7563 English Arabic.pdf",
+      "pages": 544,
+      "digest": "519539cffbe9200a752f1058eaebac6b8dafa5cf470244583e7063d22efc2773",
+      "lang": "ara+eng",
+      "columns": true,
+      "skipped": 0,
+      "review": 57,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Tafsir Ibn Kathir/Tafsir Ibn Kathir_\u064fArabic.pdf",
+      "pages": 4817,
+      "digest": "a13a84fecf9f974408cc8942d7c53989d946ae5e67c8f4a6a3bb45473a46dc62",
+      "lang": "ara",
+      "columns": false,
+      "skipped": 25,
+      "review": 489,
+      "native": 0
+    },
+    {
+      "path": "knowledge_source/Tafsir Ibn Kathir/Tafsir Ibn Kathir_\u064fEnglish.pdf",
+      "pages": 6600,
+      "digest": "1e5f0a54872c0a706224bdbcac7daaa60474ea947a4b5c53b301db6f539935c1",
+      "lang": "eng",
+      "columns": false,
+      "skipped": 0,
+      "review": 501,
+      "native": 4
+    }
+  ],
+  "parts": [
+    "54f619d090a1a3fc8fdb655d675bb0f6bdc2eb011d37ede8ecdbfc8d75069dd2",
+    "01336a3963fa6102e607dec72d4157ef861ed5e5e583413daeacfb27fc43367f",
+    "3542791c6baf0aecb566431d93c18898f4af0f06f5c62277f58d73f2b1dfe40a",
+    "6bae06f88b22fc9cbb2e5f60424a2d88b9cc9dfd7a3f63b55bdf8316d8808b34",
+    "bc1ffb21e09724678b331c5c4d0ed18e902ad1836125cb74f067e107df80c94e",
+    "458e2d2ec944cb7a3bcc46a50fa48ccd831db18d100101fad439b3bafb55ed1e",
+    "e30b62708a1e7470b29cfb71c30e34532dc22176569f62b9e5d7b99b9f046d47",
+    "23a3b419e4faaf7aec52e5bccf3684b7cf386deeace923e71764cc0116a561a7",
+    "0edc0db6270913fae99bf6d9b8c5a11e58d447ba747375825660365980a0dfc8"
+  ],
+  "count": 42265
+}
