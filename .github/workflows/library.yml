@@ -1,39 +1,43 @@
-name: Separate Arabic and English columns in 22 bilingual volumes
+name: Verify and assemble the bilingual page library
 on:
   push:
     branches: [shareea-library-build]
-    paths: ['bilingual.py']
+    paths: ['.github/workflows/library.yml']
 permissions:
   contents: read
 jobs:
-  pages:
+  index:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
-    strategy:
-      fail-fast: false
-      matrix:
-        book: [37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install OCR and verify the Arabic model
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
-          pip install pymupdf==1.26.6
-          mkdir lang
-          cp "$(find /usr/share/tesseract-ocr -name eng.traineddata | head -1)" lang/
-          curl -fsSL --retry 4 https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ara.traineddata -o lang/ara.traineddata
-          echo 'ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896  lang/ara.traineddata' | sha256sum -c -
-      - name: Extract original page text or run OCR
-        run: TESSDATA_PREFIX="$PWD/lang" python bilingual.py ${{ matrix.book }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: columns-${{ matrix.book }}
-          path: columns/
-          if-no-files-found: error
-          retention-days: 3
+          github-token: ${{ github.token }}
+          run-id: 52619419244
+          pattern: pages-*
+          path: build
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52622998285
+          pattern: columns-*
+          path: columns
+          merge-multiple: true
+      - name: Verify coverage and build SQLite search database
+        run: python rebuild.py assemble
+      - name: Save verified data to a new branch without changing the app
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/data-only.index"
+          git add release/
+          commit=$(git commit-tree "$(git write-tree)" -m "Publish rebuilt search data for run $GITHUB_RUN_ID")
+          git push origin "$commit:refs/heads/shareea-data-$GITHUB_RUN_ID"

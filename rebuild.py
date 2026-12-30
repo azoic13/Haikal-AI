@@ -103,13 +103,17 @@ def assemble():
     target.mkdir(exist_ok=True)
     manifest = []
     assert len(PDFS)==62
+    Path("rebuild.fts").unlink(missing_ok=True)
     db = sqlite3.connect("rebuild.fts")
     db.execute("CREATE VIRTUAL TABLE books USING fts5(body, id UNINDEXED, title UNINDEXED, page UNINDEXED, original UNINDEXED)")
     for i, path in enumerate(PDFS):
         meta = json.loads((OUT/f"{i}.json").read_text())
         assert meta["path"]==str(path)
         skipped = low = native = 0
-        with gzip.open(OUT/f"{i}.gz","rt",encoding="utf8") as data:
+        bilingual = meta["lang"] == "ara+eng"
+        meta["columns"] = bilingual
+        folder = Path("columns") if bilingual else OUT
+        with gzip.open(folder/f"{i}.gz","rt",encoding="utf8") as data:
             for expected, line in enumerate(data,1):
                 n, method, score, text = json.loads(line)
                 assert expected==n
@@ -129,6 +133,9 @@ def assemble():
     db.execute("INSERT INTO books(books) VALUES('optimize')")
     count=db.execute("SELECT count(*) FROM books").fetchone()[0]
     assert db.execute("select count(*) from books where books match 'المسافر'").fetchone()[0]>0
+    assert db.execute("SELECT count(DISTINCT title) FROM books").fetchone()[0]==62
+    assert db.execute("""SELECT count(*) FROM books WHERE books MATCH 'المسافر'
+                  AND page=103 AND title='ar_24_Fatawa_Ibn_Taymiyyah'""").fetchone()[0]==1
     db.commit()
     assert db.execute("pragma integrity_check").fetchone()[0]=="ok"
     db.close()
