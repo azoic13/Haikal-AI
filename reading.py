@@ -1,5 +1,6 @@
 """Arabic reading aids. Keep OCR, transcription and commentary separate."""
 import re
+import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -27,55 +28,75 @@ def arabic_title(name):
     return name
 
 
-# Transcribed from the page images of volume 24. Never infer a note from OCR.
-NOTES = {
-    103: ("صلاة المسافر خلف المقيم الجماعة",
-          "وهذا مما يبين أن صلاة المسافر من جنس صلاة المقيم فإنه قد سلم جماهير العلماء أن يصلي هذا خلف هذا",
-          "يذكر ابن تيمية أن جمهور العلماء يجيزون أن يصلّي المسافر خلف المقيم، وأن يصلّي المقيم خلف المسافر."),
-    10: ("قصر الصلاة صلاة المسافر السفر ركعتين الرباعية القصر",
-         "السنة أن يقصر المسافر الصلاة، فيصلي الرباعية ركعتين",
-         "يقول ابن تيمية إنّ السنّة للمسافر أن يصلّي الصلاة التي فيها أربع ركعات ركعتين. ثم يذكر أن العلماء اختلفوا في حكم صلاتها أربعًا."),
-    42: ("مسافة السفر القصر المسافة سفر قصر",
-         "وأما إذا قيل ليست محدودة بالمسافة بل الاعتبار بما هو سفر فمن سافر ما يسمى سفراً قصر وإلا فلا",
-         "يعرض المؤلف قولًا لا يحدّد السفر بمسافة ثابتة. فعلى هذا القول، يقصر الشخص الصلاة إذا كان ما يفعله يُسمّى سفرًا، وإلا فلا يقصر."),
-}
+# Each explanation is keyed to one immutable PDF and one physical page.
+NOTES = json.loads(Path(__file__).with_name("plain_arabic.json").read_text(encoding="utf-8"))
 
 
 def keys(text):
     return set(map(match_key, terms(text)))
 
 
+def topic(text):
+    tokens = words(text)
+    for prefix in ("ما هو حكم", "ما هو", "ما هي", "ما حكم", "ما معني", "حكم", "شرح", "ما"):
+        head = prefix.split()
+        if tokens[:len(head)] == head:
+            tokens = tokens[len(head):]
+            break
+    return " ".join(match_key(t.removeprefix("ال") if len(t) > 4 else t) for t in tokens)
+
+
+def matches(query):
+    # Do not drop extra conditions or negation from a question.
+    key = topic(query)
+    return [n for n in NOTES if key and any(topic(q) == key for q in [n["question"], *n["queries"]])]
+
+
+def detail(query, item, record):
+    if record:
+        return next((n for n in matches(query) if n["digest"] == record.get("digest")
+                     and n["page"] == int(item["page"])), None)
+
+
 def note(query, item, record):
-    if not record or record.get("digest") != DIGEST:
-        return None
-    entry = NOTES.get(int(item["page"]))
-    wanted = keys(query)
-    if entry and len(wanted) >= 2 and wanted <= keys(entry[0]):
-        return entry[1:]
+    n = detail(query, item, record)
+    if n:
+        return n["quote"], n["explanation"]
 
 
 def reviewed_pages(query, path, files):
-    """Include matching transcriptions even if the OCR missed their words."""
-    wanted = keys(query)
-    pages = [n for n, entry in NOTES.items() if len(wanted) >= 2 and wanted <= keys(entry[0])]
-    if not pages:
+    by_digest = {f.get("digest"): (i, f) for i, f in enumerate(files)}
+    wanted = {}
+    for entry in matches(query):
+        if entry["digest"] in by_digest:
+            i, f = by_digest[entry["digest"]]
+            wanted[f"pdf:{i}:{entry['page']}"] = Path(f["path"]).stem
+    if not wanted:
         return []
-    for i, record in enumerate(files):
-        if record.get("digest") != DIGEST:
-            continue
-        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-            rows = db.execute("SELECT id, title, page, original FROM books WHERE title=? AND page IN (10,42,103,'10','42','103')",
-                              (Path(record["path"]).stem,))
-            found = {int(n): dict(key=k, title=t, page=n, text=doc, kind="book", flag="ocr", related=False)
-                     for k, t, n, doc in rows if k.startswith(f"pdf:{i}:{n}:")}
-        return [found[n] for n in pages if n in found]
-    return []
+    ids = [k + ":" + flag for k in wanted for flag in ("ocr", "low", "text")]
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        sql = "SELECT id,title,page,original FROM books WHERE id IN (" + ",".join("?" * len(ids)) + ")"
+        found = {}
+        for k, title, page, doc in db.execute(sql, ids):
+            prefix = k.rsplit(":", 1)[0]
+            if wanted.get(prefix) == title and prefix.endswith(":" + str(page)):
+                found[prefix] = dict(key=k, title=title, page=page, text=doc,
+                                     kind="book", flag="ocr", related=False)
+    return [found[k] for k in wanted if k in found]
+
+
+def contents(p):
+    text = p["text"]
+    return (p["flag"] == "index" or bool(re.match("ar_3[67]_Fatawa", p["title"]))
+            or bool(re.search("فهرس|فيرس|الفهارس", text[:110]))
+            or len(re.findall(r"\d+", text)) >= 10
+            or len(re.findall(r"\d", text)) > len(text) * .08)
 
 
 def prioritize(query, hits, reviewed=()):
     if re.search("[ء-ي]", query):
         hits = sorted(hits, key=lambda p: (p["related"],
-                      bool(re.match("ar_3[67]_Fatawa", p["title"])) or p["flag"] == "index",
+                      contents(p),
                       p["key"].endswith(":low")))
     known = {item["key"] for item in reviewed}
     return (list(reviewed) + [item for item in hits if item["key"] not in known])[:8]
@@ -105,46 +126,68 @@ def snippet(query, text):
     return ("… " if start else "") + part + (" …" if end < len(tokens) else "")
 
 
-GUIDE = {
-    "فإن قيل": "هنا يبدأ سؤال أو اعتراض. ابحث عن الجواب بعده.",
-    "فالجواب": "هنا يبدأ الردّ على السؤال السابق.",
-    "لا ريب": "لا شكّ",
-    "ليس المراد": "هذا ليس المعنى المقصود",
-    "بخلاف": "على عكس",
-    "وذلك أن": "والسبب أن",
-    "على قولين": "هناك رأيان في المسألة.",
-    "اختلف العلماء": "للعلماء آراء مختلفة في هذه المسألة.",
-    "تنازع العلماء": "اختلف العلماء في الرأي.",
-    "كما تقدم": "كما ذُكر من قبل",
-    "حينئذ": "في ذلك الوقت أو في تلك الحالة",
-    "إلا إذا": "ما بعدها يبيّن الحالة المستثناة.",
-    "ما لم": "الكلام السابق مقيّد بعدم حدوث ما يأتي بعدها.",
-    "وأما": "هنا ينتقل الكلام إلى حالة أو موضوع آخر.",
-    "وقيل": "هنا يُنقل رأي، وقد لا يكون رأي المؤلف.",
-    "فقال": "ما بعدها كلام من يُنقل عنه.",
-    "يعني": "هنا يبدأ توضيح المقصود.",
-    "فإذا": "ابحث عمّا يحدث عند تحقق الحالة المذكورة.",
-    "إنما": "غالبًا ما تُستعمل لحصر المعنى في شيء محدد.",
-    "وهو": "ارجع إلى الاسم السابق لتعرف عمّن أو عمّا يتحدث النص.",
-    "فقد": "انتبه إلى صلة الجملة بما سبقها.",
-    "لأن": "هنا يذكر السبب.",
-    "فإن": "قد يأتي بعدها شرط. اقرأ الجملة كاملة حتى يتضح الجواب.",
-    "إذا": "اقرأ ما بعد هذه الكلمة لمعرفة الحالة وما يترتب عليها.",
-    "إلا": "انتبه إلى ما يأتي بعد هذه الكلمة حتى لا تفهم الكلام على أنه يشمل كل الحالات.",
-    "ولكن": "هنا يضيف المتكلّم توضيحًا قد يغيّر فهم ما سبق.",
-    "بل": "هنا ينتقل المتكلّم إلى ما يريد تأكيده أو تصحيحه.",
-    "روي": "ينقل النص رواية. لا تكفي هذه العبارة وحدها لمعرفة مدى صحتها.",
-    "لا يجوز": "انتبه إلى النفي بكلمة «لا» عند قراءة الجملة.",
+# Keep source words intact. Show the easier wording right after its match.
+PLAIN = {
+    "ما لم": "الكلام مرتبط بعدم حدوث ما يأتي بعدها",
+    "على قولين": "في المسألة رأيان", "فيه قولان": "لهذه المسألة رأيان",
+    "تنازع العلماء": "اختلف العلماء", "جمهور العلماء": "أكثر العلماء",
+    "جماهير العلماء": "أكثر العلماء", "جمهور الفقهاء": "أكثر الفقهاء",
+    "باتفاق العلماء": "اتفق العلماء على ذلك", "بلا نزاع": "بلا خلاف",
+    "فإن قيل": "إذا سأل أحد", "قيل له": "كان الردّ عليه",
+    "والمراد": "والمقصود", "والصواب": "والرأي الذي يراه المتكلم صحيحًا",
+    "ليس المراد": "ليس المقصود", "لا ريب": "لا شكّ", "لا بد من": "يلزم",
+    "لا حرج": "لا بأس", "لا جناح": "لا إثم", "لا بأس به": "ليس فيه حرج",
+    "لم يجز": "لم يكن جائزًا", "لا يلزمه": "ليس واجبًا عليه",
+    "يجب عليه": "عليه أن يفعل ذلك", "يلزمه": "يجب عليه",
+    "لا يجزئه": "لا يكفيه", "يجزئه": "يكفيه", "أجزأه": "كفاه",
+    "لا يجزئ": "لا يكفي", "فله أن": "فيجوز له أن",
+    "من غير": "بدون", "حينئذ": "في تلك الحالة", "إذ ذاك": "في ذلك الوقت",
+    "كما تقدم": "كما ذُكر من قبل", "كما سيأتي": "كما سيُذكر لاحقًا",
+    "على هذا القول": "بحسب هذا الرأي", "على هذا التقدير": "إذا افترضنا ذلك",
+    "بخلاف": "على عكس", "وذلك أن": "والسبب أن", "وذلك لأن": "والسبب أن",
+    "فلهذا": "ولهذا السبب", "ولهذا": "ولهذا السبب", "فلهذا السبب": "لذلك",
+    "ومما يدل على ذلك": "ومن الأدلة على ذلك", "يدل على": "يشير إلى",
+    "والدليل على ذلك": "وما يثبت ذلك", "ومع هذا": "ورغم ذلك",
+    "فأما": "بالنسبة إلى", "وأما": "وبالنسبة إلى",
+    "بمنزلة": "بمثابة", "بقدر": "بمقدار",
+    "في الجملة": "بشكل عام", 
+    "نظير ذلك": "مثال يشبه ذلك", "ومثله": "ومثال آخر يشبهه",
+    "غير واحد": "أكثر من شخص",
+    "من جملة": "من ضمن", "عند الجمهور": "في رأي الأكثرية",
+    "من أهل العلم": "من العلماء", "أهل العلم": "العلماء",
+    "المراد به": "المقصود به", "بلا خلاف": "دون اختلاف في الرأي",
+    "لا خلاف": "لا اختلاف في الرأي", "فحينئذ": "ففي هذه الحالة",
+    "فإن لم": "فإذا لم", 
+    "وحينئذ": "وفي هذه الحالة", "ما تقدم": "ما سبق ذكره",
 }
 
 
+def annotated(text):
+    """Non-overlapping glosses, with no changes to spelling or word order."""
+    spans = list(re.finditer(r"[ء-يً-ٰٟٱ]+", text))
+    tokens = [unicodedata.normalize("NFC", m[0]) for m in spans]
+    clean = ["".join(c for c in token if not unicodedata.combining(c) and c != "ـ")
+             for token in tokens]
+    out, cursor, i, seen = [], 0, 0, set()
+    while i < len(spans) and len(seen) < 4:
+        for end in range(min(len(spans), i+5), i, -1):
+            phrase = " ".join(clean[i:end])
+            if phrase not in PLAIN or phrase in seen:
+                continue
+            if any(not text[spans[j].end():spans[j+1].start()].isspace()
+                   for j in range(i, end-1)):
+                continue
+            if i and clean[i-1] in ("لا", "لم", "لن", "ليس", "ما", "غير"):
+                continue
+            a, b = spans[i].start(), spans[end-1].end()
+            out.extend([(text[cursor:a], None), (text[a:b], PLAIN[phrase])])
+            cursor, i = b, end
+            seen.add(phrase)
+            break
+        else:
+            i += 1
+    return out + [(text[cursor:], None)]
+
+
 def guide(text):
-    clean = "".join(c for c in unicodedata.normalize("NFKC", text)
-                    if not unicodedata.combining(c) and c != "ـ")
-    clean = " ".join(clean.split())
-    matches = [(m.start(), phrase, hint) for phrase, hint in GUIDE.items()
-               if (m := re.search(r"(?<!\w)" + phrase + r"(?!\w)", clean))]
-    best = {}
-    for offset, phrase, hint in sorted(matches, key=lambda row: -len(row[1])):
-        best.setdefault(offset, (phrase, hint))
-    return [best[pos] for pos in sorted(best)[:3]]
+    return [(source, hint) for source, hint in annotated(text) if hint]

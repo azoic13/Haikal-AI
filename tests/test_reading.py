@@ -21,6 +21,23 @@ class Reading(unittest.TestCase):
         text = "مقدمة " * 100 + "فَإِنْ قِيلَ ما الحكم هنا ما لم يحصل هذا الأمر"
         part = r.snippet("الحكم",text)
         self.assertTrue(text.endswith(part[2:]))
-        self.assertEqual([a for a,b in r.guide(part)][:2],["فإن قيل","ما لم"])
+        self.assertEqual([a for a,b in r.guide(part)][:2],["فَإِنْ قِيلَ","ما لم"])
         self.assertFalse(r.snippet("الصلاة","abc "*30+" الصلاة"))
         self.assertFalse(r.guide("المسافر"))
+
+    def test_other_topics(self):
+        for query in ("ما حكم زكاة الفطر؟", "الوضوء", "الصيام", "التوبة", "صلاه الاستخاره", "بر الوالدين"):
+            self.assertTrue(r.matches(query),query)
+        for query in ("زكاة الفطر نقدا", "نية الصيام للمريض", "الوضوء بماء البحر", "صلاة المسافر الجمعة"):
+            self.assertFalse(r.matches(query),query)
+        for note in r.NOTES:
+            self.assertIn(note,r.matches(note["question"]))
+            self.assertFalse(r.detail(note["question"],{"page":note["page"]},{"digest":"other"}))
+
+    def test_preserve_text(self):
+        text = "فَإِنْ قِيلَ لا يلزمه ذلك، لم يجب عليه شيء."
+        parts = r.annotated(text)
+        self.assertEqual("".join(x for x,_ in parts),text)
+        self.assertNotIn(("يلزمه","يجب عليه"),parts)
+        self.assertNotIn(("يجب عليه","عليه أن يفعل ذلك"),parts)
+        self.assertIn(("لا يلزمه","ليس واجبًا عليه"),parts)

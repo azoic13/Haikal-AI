@@ -82,6 +82,22 @@ def excerpt_html(text):
             escape(reading_text(text)) + '</div>')
 
 
+def explained_html(text):
+    chunks = []
+    for source, meaning in reading.annotated(reading_text(text)):
+        word = escape(source)
+        if meaning:
+            word = f'<strong>{word}</strong> <mark>〔{escape(meaning)}〕</mark>'
+        chunks.append(word)
+    return '<div class="excerpt" dir="rtl">' + "".join(chunks) + "</div>"
+
+
+def choose_topic():
+    if st.session_state.get("plain_choice"):
+        st.session_state["book_query"] = st.session_state["plain_choice"]
+        st.session_state.pop("last", None)
+
+
 @st.fragment
 def show_scan(key, candidate, ar, record=None, initial=False):
     def tr(a, b):
@@ -104,7 +120,7 @@ def show_scan(key, candidate, ar, record=None, initial=False):
         st.info(tr("تعذر عرض الصفحة. افتح ملف الكتاب أعلاه.", "Preview unavailable. Open the PDF link above."))
 
 
-def original_source(item, n, ar, files):
+def original_source(item, n, ar, files, explained=False):
     record = page_library.book_for(item, files)
     rel = record["path"] if record else originals.lookup(item["title"])
     if not rel:
@@ -115,7 +131,7 @@ def original_source(item, n, ar, files):
         label = "فتح الكتاب على GitHub" if ar else "Open book on GitHub"
     if record:
         # Open only one small scan by default. Large Tafsir PDFs stay opt-in.
-        initial = n == 1 and not rel.startswith("knowledge_source/Tafsir")
+        initial = not explained and n == 1 and not rel.startswith("knowledge_source/Tafsir")
         show_scan(f"{n}_{item['key']}", int(item["page"]), ar, record, initial)
     st.link_button(label, originals.github_link(rel))
     if record:
@@ -150,6 +166,7 @@ def main():
     .excerpt {font-family:"Noto Naskh Arabic","Traditional Arabic",Tahoma,Arial,sans-serif;
         font-size:1.22rem;line-height:2.1;letter-spacing:normal;text-align:start;
         white-space:pre-line;overflow-wrap:anywhere;unicode-bidi:isolate}
+    .excerpt mark {background:#d6f5e9;color:#114e43;font-size:0.94em;border-radius:4px}
     h1 {color:#228878}
     </style>""", unsafe_allow_html=True)
     if ar:
@@ -204,9 +221,13 @@ def main():
             st.sidebar.caption(tr(f"المكتبة · {len(files)} ملف PDF", f"Library · {len(files)} PDFs"))
         hybrid = not files and config("ENABLE_SEMANTIC", "false").lower() == "true"
         st.sidebar.caption(tr("بحث هجين", "Hybrid search") if hybrid else tr("بحث بالكلمات", "Keyword search"))
+    if files and ar and not video:
+        st.selectbox("أسئلة لها شرح مبسّط", [n["question"] for n in reading.NOTES],
+                     index=None, placeholder="اختر سؤالًا ثم اضغط بحث، أو اكتب بحثك أدناه",
+                     on_change=choose_topic, key="plain_choice")
     with st.form("search"):
         query = st.text_input(tr("ما الذي تبحث عنه؟", "What are you looking for?"),
-                              max_chars=300, placeholder=tr("مثال: صلاة المسافر", "Example: prayer while travelling"))
+                              key="book_query", max_chars=300, placeholder=tr("مثال: صلاة المسافر", "Example: prayer while travelling"))
         go = st.form_submit_button(tr("بحث", "Search"), type="primary")
     if go:
         query = query.strip()
@@ -257,6 +278,9 @@ def main():
     if any(p.get("kind") == "book" for p in results):
         st.caption(tr("قد يخطئ التعرّف الآلي على النص. راجع الصفحة الأصلية قبل الاقتباس.",
                       "Text recognition may contain errors. Check the original page before quoting."))
+    if files and ar and any(p["kind"] == "book" for p in results):
+        if not any(reading.detail(q, p, page_library.book_for(p, files)) for p in results if p["kind"] == "book"):
+            st.caption("لا يوجد شرح مبسّط مطابق لهذا البحث حتى الآن. المقاطع التالية من نتائج البحث الآلي.")
     for n, item in enumerate(results, 1):
         with st.container(border=True):
             page = item.get("page")
@@ -271,27 +295,25 @@ def main():
                 st.caption("YouTube · " + item["channel"])
             if files and item["kind"] == "book":
                 record = page_library.book_for(item, files)
-                note = reading.note(q, item, record) if ar else None
+                note = reading.detail(q, item, record) if ar else None
                 if note:
-                    quote, explanation = note
-                    st.markdown("**المعنى المبسّط لهذا المقطع**")
-                    st.write(explanation)
-                    st.caption("من صورة الصفحة")
-                    st.html(excerpt_html("«" + quote + "»"))
+                    st.markdown("**" + note["question"] + "**")
+                    st.caption("المعنى المبسّط لهذا المقطع")
+                    st.write(note["explanation"])
+                    with st.expander("اقرأ العبارة من الكتاب" + (" · " + note["pages"] if "pages" in note else "")):
+                        st.html(excerpt_html("«" + note["quote"] + "»"))
                 elif not item["key"].endswith(":text"):
                     excerpt = reading.snippet(q, item["text"])
                     if excerpt and not item["key"].endswith(":low"):
-                        st.caption(tr("موضع البحث · قراءة آلية قد تخطئ", "Search excerpt · OCR may contain errors"))
-                        st.html(excerpt_html(excerpt))
-                        if ar:
-                            hints = reading.guide(excerpt)
-                            if hints:
-                                st.markdown("**لتسهيل القراءة**")
-                                for phrase, hint in hints:
-                                    st.write(f"«{phrase}» — {hint}")
+                        if ar and reading.guide(excerpt):
+                            st.caption("المعاني بين 〔 〕 لتسهيل القراءة. النص آلي وقد يخطئ.")
+                            st.html(explained_html(excerpt))
+                        else:
+                            st.caption(tr("موضع البحث · قراءة آلية قد تخطئ", "Search excerpt · OCR may contain errors"))
+                            st.html(excerpt_html(excerpt))
                     else:
                         st.caption(tr("النص غير واضح بما يكفي. افتح صورة الصفحة للقراءة.", "Check the scan for reliable wording."))
-                original_source(item, n, ar, files)
+                original_source(item, n, ar, files, explained=bool(note))
             flag = item.get("flag")
             if files and item["kind"] == "book" and not item["key"].endswith(":text"):
                 flag = "ocr"
